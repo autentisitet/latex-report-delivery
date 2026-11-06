@@ -292,6 +292,10 @@ The task ID is required and must remain stable for one deliverable. Different ta
 
 The repository ignores `/.ltx-deps.json` and its short-lived lock because they contain machine paths, timestamps, and task-local state. Inspect records with `python3 scripts/ltx_deps.py status --task capstone-2026-demo`.
 
+SDL is tested at three levels: function-level unit tests; CLI end-to-end tests that launch a separate process with a controlled fake `kpsewhich`; and real `kpsewhich` integration checks in Linux TeX Live and Windows MiKTeX CI. The CLI tests verify separate records for two tasks sharing one `main.tex` and verify that a changed environment overrides an older successful ledger record.
+
+`evals/skill-routing.json` contains direct and boundary cases for the three skills. CI validates the fixture schema, coverage, and referenced skill packages. This protects the evaluation corpus, but it is not an automated score of model behavior; confirming that a model actually routes and responds correctly still requires an independent Codex run or a dedicated eval runner that executes the prompts and reviews the outputs.
+
 On Windows, the installer uses the `python` manifest from Scoop's official Main bucket (`scoop install python`); that manifest exports both `python` and `python3` shims. Linux and Podman install `python3` through apt.
 
 ---

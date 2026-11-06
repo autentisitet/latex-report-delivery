@@ -32,10 +32,18 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Test Skill Dependency Ledger task isolation
+      - name: Test skill routing fixtures and SDL behavior
         run: |
-          python3 -m py_compile scripts/ltx_deps.py scripts/test_ltx_deps.py scripts/test_ltx_deps_integration.py
-          python3 -m unittest -v scripts.test_ltx_deps
+          python3 -m py_compile \
+            scripts/ltx_deps.py \
+            scripts/test_ltx_deps.py \
+            scripts/test_ltx_deps_cli.py \
+            scripts/test_ltx_deps_integration.py \
+            scripts/test_skill_evals.py
+          python3 -m unittest -v \
+            scripts.test_ltx_deps \
+            scripts.test_ltx_deps_cli \
+            scripts.test_skill_evals
 
   build-apt-container:
     if: github.actor != 'github-actions[bot]'

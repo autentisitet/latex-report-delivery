@@ -246,6 +246,10 @@ python .\scripts\ltx_deps.py ensure engineering-capstone-report `
 - `python3 scripts/ltx_deps.py status --task capstone-2026-demo` 可查看指定任务记录。
 - `/.ltx-deps.json` 和短期锁文件被 Git 忽略，因为其中包含本机解析路径、时间和任务状态，不应在用户或 runner 之间共享。
 
+SDL 测试分三层：函数级单元测试；使用独立进程和假 `kpsewhich` 的 CLI 端到端测试；Linux TeX Live 与 Windows MiKTeX CI 中使用真实 `kpsewhich` 的集成测试。CLI 测试会实际验证同一 `main.tex` 的两个任务独立记账，并在可用宏包发生变化后确认旧 ledger 不会跳过重新检查。
+
+`evals/skill-routing.json` 保存三个 skill 的直接场景和边界场景。CI 会检查夹具结构、覆盖范围和所引用的 skill 是否存在；这能防止 eval 用例丢失，但不等于真实模型行为已经自动评分。要验证模型是否真的选对 skill 并遵循约束，还需要独立 Codex 会话或专门的 eval runner 执行这些 prompt 并审阅输出。
+
 Windows 安装器使用 Scoop 官方 Main bucket 中的 `python` manifest，因此命令是 `scoop install python`；该 manifest 同时提供 `python` 和 `python3` shim。Linux 安装器和 Podman 镜像安装 `python3`。
 
 ---
