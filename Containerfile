@@ -13,6 +13,7 @@ RUN chmod +x installer.sh \
     && apt-get clean \
     && rm -rf /var/lib/apt/lists/*
 
+COPY scripts/ ./scripts/
 COPY template/ ./template/
 RUN chmod +x ./ltx-build.sh
 

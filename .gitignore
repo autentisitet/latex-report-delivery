@@ -19,6 +19,21 @@
 **/*.bib~
 **/*.sav
 
+# --- Python local environments and caches ---
+.venv/
+venv/
+env/
+.env
+.env/
+__pycache__/
+*.py[cod]
+*$py.class
+.ruff_cache/
+.uv_cache/
+.mypy_cache/
+.pytest_cache/
+.ipynb_checkpoints/
+
 # --- Index and special package intermediates ---
 **/*.idx
 **/*.ilg
@@ -50,3 +65,7 @@
 **/Thumbs.db
 **/.vscode/
 **/.idea/
+
+# --- Local Skill Dependency Ledger (machine- and task-specific audit state) ---
+/.ltx-deps.json
+/.ltx-deps.json.lock

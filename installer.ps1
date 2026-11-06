@@ -125,7 +125,8 @@ Githubgroup "Installing core dependencies"
 $Dependencies = @(
     @{ Cmd = '7z';   Pkg = "7zip" },
     @{ Cmd = "git";  Pkg = "git" },
-    @{ Cmd = "aria2c";  Pkg = "aria2" }
+    @{ Cmd = "aria2c";  Pkg = "aria2" },
+    @{ Cmd = "python";  Pkg = "python" }
 )
 
 foreach ($Item in $Dependencies){

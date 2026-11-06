@@ -1,36 +1,46 @@
-# Automatic text processing, binary files remain unchanged.
-* text=auto
+# Normalize text to LF in the Git index. Working-tree endings are selected below.
+* text=auto eol=lf
 
+# Windows-native scripts may use CRLF in the working tree; Git still stores LF.
+*.ps1 text eol=crlf
+*.psm1 text eol=crlf
+*.bat text eol=crlf
+*.cmd text eol=crlf
 
-# Force shell scripts to use LF
-**/*.sh text eol=lf
+# Cross-platform source, configuration, and documentation stay LF everywhere.
+*.sh text eol=lf
+*.py text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+*.json text eol=lf
+*.toml text eol=lf
+*.md text eol=lf
+*.tex text eol=lf diff=tex
+*.cls text eol=lf diff=tex
+*.sty text eol=lf diff=tex
+*.bib text eol=lf
+Containerfile text eol=lf
+Dockerfile text eol=lf
+.gitattributes text eol=lf
+.gitignore text eol=lf
+.containerignore text eol=lf
+LICENSE text eol=lf
 
-# Force PowerShell scripts to use CRLF
-**/*.ps1 text eol=crlf
-**/*.psm1    text eol=crlf
+# Binary files must never undergo newline conversion.
+*.pdf binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.ttf binary
+*.otf binary
+*.woff binary
+*.woff2 binary
+*.zip binary
+*.gz binary
+*.tar binary
 
-
-# Documents and configuration files: Force the use of LF storage and enable LaTeX-specific Diff.
-**/*.md      text eol=lf
-**/*.tex     text eol=lf diff=tex
-**/*.cls     text eol=lf diff=tex
-**/*.sty     text eol=lf diff=tex
-**/*.bib     text eol=lf
-.gitignore   text eol=lf
-LICENSE      text eol=lf
-
-
-# Binary files: Strictly prohibit any newline character conversion.
-*.pdf        binary
-*.png        binary
-*.jpg        binary
-*.jpeg       binary
-*.ttf        binary
-*.otf        binary
-*.woff       binary
-*.woff2      binary
-
-
-# Eliminate interference from non-source code files.
-*.log        -text
-*.aux        -text
+# Generated text-like artifacts are not useful for textual diffs.
+*.log -text
+*.aux -text

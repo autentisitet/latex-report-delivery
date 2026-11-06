@@ -17,6 +17,8 @@
 - [Podman 容器](#zh-podman)
 - [安装参数](#zh-installer)
 - [构建模板](#zh-build)
+- [Skill 依赖账本](#zh-sdl)
+- [换行符策略](#zh-line-endings)
 - [CI/CD](#zh-ci)
 - [Windows CI 超时说明](#zh-windows-timeout)
 - [维护与许可证](#zh-maintenance)
@@ -217,21 +219,77 @@ Debian、Ubuntu、WSL 或 Podman：
 
 ---
 
+## Skill 依赖账本 <a id="zh-sdl"></a>
+
+`scripts/ltx_deps.py` 在编译前扫描根 `.tex`、递归 `\input`/`\include` 文件以及本地 `.sty`/`.cls`，再通过 `kpsewhich` 核验当前机器上的宏包。SDL 是本地审计记录，不是依赖缓存；每次 `ensure` 都重新检查当前环境，旧记录不会让新容器、新 runner 或另一台机器跳过验证。
+
+Linux、macOS 或容器：
+
+```bash
+python3 scripts/ltx_deps.py ensure engineering-capstone-report \
+  template/lab-report-template/main.tex \
+  --task capstone-2026-demo
+```
+
+Windows：
+
+```powershell
+python .\scripts\ltx_deps.py ensure engineering-capstone-report `
+  .\template\lab-report-template\main.tex `
+  --task capstone-2026-demo
+```
+
+- `--task` 必填，并且应对一个交付任务保持稳定。同一文件夹甚至同一个 `main.tex` 承载不同任务时，使用不同任务 ID。
+- 同一 `task + skill + texfile` 会更新原记录，不会重复堆积；不同任务会保留独立记录。
+- 缺包时命令返回非零并写入 `missing`。取得用户对系统安装的许可后，以同一任务 ID 加 `--install` 重跑。
+- 只有 SDL 命令实际完成的安装才记录 `installed_by_task`；它不能推断用户在其他终端手动安装了什么。
+- `python3 scripts/ltx_deps.py status --task capstone-2026-demo` 可查看指定任务记录。
+- `/.ltx-deps.json` 和短期锁文件被 Git 忽略，因为其中包含本机解析路径、时间和任务状态，不应在用户或 runner 之间共享。
+
+Windows 安装器使用 Scoop 官方 Main bucket 中的 `python` manifest，因此命令是 `scoop install python`；该 manifest 同时提供 `python` 和 `python3` shim。Linux 安装器和 Podman 镜像安装 `python3`。
+
+---
+
+## 换行符策略 <a id="zh-line-endings"></a>
+
+`.gitattributes` 负责仓库级换行规范：Git 索引中的文本统一存储为 LF；PowerShell、批处理脚本在 Windows 工作树中使用 CRLF；Shell、Python、YAML、Markdown、LaTeX 和容器配置始终使用 LF。这样 Git 不会把整份文件的 LF/CRLF 转换显示成内容修改，同时真正的文本变更仍会进入 diff。
+
+推荐为当前克隆设置：
+
+```bash
+git config --local core.autocrlf false
+git config --local core.eol lf
+git config --local core.safecrlf true
+```
+
+拉取新的 `.gitattributes` 后，如工作树已经混有旧换行符，可在确认当前修改已保存后执行一次：
+
+```bash
+git add --renormalize .
+git status --short
+git diff --cached --check
+```
+
+`git add --renormalize .` 会重建索引中的文本表示，不应在有未确认改动时盲目执行。不要使用 `-w` 或全局关闭换行检查来“忽略”差异，因为那也可能隐藏真实空白修改。
+
+---
+
 ## CI/CD <a id="zh-ci"></a>
 
 当前 GitHub Actions 会并行检查 Windows/MiKTeX 和 Linux/Podman/TeX Live；两者使用不同的工具链和缓存目录，因此保留为两个独立 job，而不是强行合并成一个包含大量条件分支的 matrix job。只有 Podman 生成的 PDF 被视为最终版本：
 
-1. Windows job 恢复或安装用户级 Scoop/MiKTeX，检查宏包并编译三个模板。
-2. Linux job 在 Ubuntu runner 上恢复或构建 Podman apt/TeX Live 镜像。
-3. Linux job 检查 XeLaTeX、模板宏包以及 Noto、TeX Gyre、Latin Modern 字体。
-4. 两个平台分别编译三个模板，任意一边失败都会使 CI 失败。
-5. Windows PDF 只用于临时验证，runner 结束后丢弃。
-6. 仅上传 Podman 生成的 `pdf-assets-apt-podman` PDF 构建产物。
-7. 两个平台都通过后，对 `main` 的 push 构建，将 Podman 生成的 PDF 由专用 `latex-devenv-pdf-bot` GitHub App 自动提交回仓库；PR 和手动运行不会写入仓库。
+1. 工具测试 job 先运行 SDL 单元测试，覆盖任务隔离、并发写入、环境重检和安装来源。
+2. Windows job 恢复或安装用户级 Scoop/MiKTeX/Python，使用真实 `kpsewhich` 运行 SDL 双任务测试，并编译三个模板。
+3. Linux job 在 Ubuntu runner 上恢复或构建包含 Python 和 SDL 脚本的 Podman apt/TeX Live 镜像。
+4. Linux job 检查 Python、XeLaTeX、模板宏包和字体，并在真实 TeX Live 中运行 SDL 双任务测试。
+5. 两个平台分别编译三个模板，任意一边失败都会使 CI 失败。
+6. Windows PDF 只用于临时验证，runner 结束后丢弃。
+7. 仅上传 Podman 生成的 `pdf-assets-apt-podman` PDF 构建产物。
+8. SDL 工具测试和两个平台都通过后，对 `main` 的 push 构建，将 Podman 生成的 PDF 由专用 `latex-devenv-pdf-bot` GitHub App 自动提交回仓库；PR 和手动运行不会写入仓库。
 
 这样本地 Podman 与 CI 使用完全相同的 apt 包列表，不依赖 runner 预装的 LaTeX 环境。
 
-缓存键同时计算 Containerfile 和 installer.sh，并包含可手动递增的缓存代际标记。修改基础镜像、apt 包列表或缓存代际会自动重建镜像；缓存还提供按 Linux runner 匹配的前缀回退。若缓存归档无法被 Podman 加载，CI 会自动重新构建。只修改模板、README 或构建脚本不会重新下载整个 TeX Live 环境，因为 CI 只把宿主机的 template 目录挂载到容器的 /workspace/template，构建脚本来自镜像。
+缓存键同时计算 Containerfile、installer.sh 和 `scripts/**`，并包含可手动递增的缓存代际标记。修改基础镜像、apt 包列表或缓存代际会自动重建镜像；缓存还提供按 Linux runner 匹配的前缀回退。若缓存归档无法被 Podman 加载，CI 会自动重新构建。只修改模板、README 或构建脚本不会重新下载整个 TeX Live 环境，因为 CI 只把宿主机的 template 目录挂载到容器的 /workspace/template，构建脚本来自镜像。
 
 Podman 镜像缓存只适用于 Linux。Windows CI 使用独立的 Scoop/MiKTeX 环境，并缓存用户级 Scoop、LOCALAPPDATA/MiKTeX 和 APPDATA/MiKTeX。两套缓存不能互相复用。MiKTeX 会预装模板直接使用的顶层宏包，同时保留 JIT 自动安装以处理间接依赖和未来新增依赖。
 

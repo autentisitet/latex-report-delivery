@@ -62,6 +62,7 @@ packages=(
     hunspell
     latexmk
     poppler-utils
+    python3
     texlive-fonts-extra
     texlive-fonts-recommended
     texlive-lang-chinese

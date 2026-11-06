@@ -22,6 +22,8 @@ This suite optimizes LaTeX environment deployment by abstracting the complexitie
 * [🛠 Quick Start & Deployment](#setup-guide)
 * [🛠 Installer Configuration](#installer-config)
 * [🏗 The Enhanced Build Engine](#build-engine)
+* [📒 Skill Dependency Ledger](#skill-dependency-ledger)
+* [↩️ Line-ending Policy](#line-endings)
 * [🎨 Template Gallery](#templates)
 * [📖 Technical Reference](#technical-reference)
 * [🛠 Maintenance & Troubleshooting](#maintenance)
@@ -266,6 +268,58 @@ The --clean flag triggers a deep-clean state machine that purges 25+ types of tr
 
 ---
 
+## 📒 Skill Dependency Ledger <a id="skill-dependency-ledger"></a>
+
+`scripts/ltx_deps.py` scans the root `.tex` file, recursive `\input`/`\include` files, and local `.sty`/`.cls` wrappers before checking the current machine with `kpsewhich`. The SDL file is a local execution audit, not a dependency cache: every `ensure` invocation revalidates the active environment.
+
+Linux, macOS, or a container:
+
+```bash
+python3 scripts/ltx_deps.py ensure engineering-capstone-report \
+  template/lab-report-template/main.tex \
+  --task capstone-2026-demo
+```
+
+Windows:
+
+```powershell
+python .\scripts\ltx_deps.py ensure engineering-capstone-report `
+  .\template\lab-report-template\main.tex `
+  --task capstone-2026-demo
+```
+
+The task ID is required and must remain stable for one deliverable. Different tasks may safely use the same folder and even the same `main.tex` when they use different task IDs. A repeated `task + skill + texfile` run updates its record, while separate tasks remain independent. Missing packages are recorded and return a nonzero status; after obtaining permission for system changes, rerun with the same task ID and `--install`. Only installations actually performed by SDL are marked `installed_by_task`.
+
+The repository ignores `/.ltx-deps.json` and its short-lived lock because they contain machine paths, timestamps, and task-local state. Inspect records with `python3 scripts/ltx_deps.py status --task capstone-2026-demo`.
+
+On Windows, the installer uses the `python` manifest from Scoop's official Main bucket (`scoop install python`); that manifest exports both `python` and `python3` shims. Linux and Podman install `python3` through apt.
+
+---
+
+## ↩️ Line-ending Policy <a id="line-endings"></a>
+
+`.gitattributes` stores normalized text as LF in the Git index. PowerShell and batch files use CRLF in Windows working trees, while Shell, Python, YAML, Markdown, LaTeX, and container configuration remain LF. This prevents line-ending-only rewrites from appearing as full-file changes without hiding real whitespace edits.
+
+Recommended per-clone settings:
+
+```bash
+git config --local core.autocrlf false
+git config --local core.eol lf
+git config --local core.safecrlf true
+```
+
+After pulling the new attributes, an existing mixed checkout can be normalized once, after saving or committing intentional edits:
+
+```bash
+git add --renormalize .
+git status --short
+git diff --cached --check
+```
+
+Do not use `-w` or globally disable whitespace checks merely to hide LF/CRLF churn; those approaches can also conceal real changes.
+
+---
+
 ## 🎨 Template Gallery <a id="templates"></a>
 
 | Template | Engine | Optimization Focus | Core Component |
@@ -324,9 +378,11 @@ git clean -fdX
 
 ## 🚀 CI/CD Integration <a id="cicd"></a>
 
-LtxEngine validates every template on both Windows/MiKTeX and Linux/Podman/TeX Live. The two jobs run in parallel with platform-specific caches. Only the Podman build is treated as the canonical PDF source.
+LtxEngine validates the SDL tooling and every template on both Windows/MiKTeX and Linux/Podman/TeX Live. The two jobs run in parallel with platform-specific caches. Only the Podman build is treated as the canonical PDF source.
 
 **Key Infrastructure Features:**
+
+* **SDL verification:** Unit tests cover task isolation, concurrent writes, environment revalidation, and install provenance; both platform jobs also exercise SDL with real `kpsewhich` results.
 
 * **Dual-platform verification:** Every template must compile successfully with Windows MiKTeX and Linux TeX Live.
 
@@ -334,7 +390,7 @@ LtxEngine validates every template on both Windows/MiKTeX and Linux/Podman/TeX L
 
 * **Container isolation:** Builds do not depend on LaTeX packages installed on the runner host.
 
-* **Reusable Podman image cache:** CI saves the completed apt/TeX Live image after its dependency smoke test. The cache key hashes both Containerfile and installer.sh, includes a version marker, and provides a platform-specific restore prefix. If the cached archive cannot be loaded, CI rebuilds the image.
+* **Reusable Podman image cache:** CI saves the completed apt/TeX Live image after its dependency smoke test. The cache key hashes Containerfile, installer.sh, and `scripts/**`, includes a version marker, and provides a platform-specific restore prefix. If the cached archive cannot be loaded, CI rebuilds the image.
 
 * **Non-interactive execution:** apt uses non-interactive mode, MiKTeX disables user interaction and enables automatic package installation, and Windows CI skips SumatraPDF and all desktop GUI components. Linux template builds have an eight-minute limit; Windows setup and compilation steps have independent hard timeouts.
 
