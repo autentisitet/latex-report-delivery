@@ -1,14 +1,16 @@
-# latex-devenv
+# latex-delivery-system
 
 [English](README.md) | [简体中文](README_zh.md)
 
-[![CI/CD 状态](https://github.com/autentisitet/latex-devenv/actions/workflows/ltx-ci.yml/badge.svg?branch=main)](https://github.com/autentisitet/latex-devenv/actions/workflows/ltx-ci.yml)
+[![CI/CD 状态](https://github.com/autentisitet/latex-delivery-system/actions/workflows/ltx-ci.yml/badge.svg?branch=main)](https://github.com/autentisitet/latex-delivery-system/actions/workflows/ltx-ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20Debian%2FUbuntu%20%7C%20Podman-blue)](https://github.com/autentisitet/latex-devenv)
+[![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20Debian%2FUbuntu%20%7C%20Podman-blue)](https://github.com/autentisitet/latex-delivery-system)
 [![LaTeX](https://img.shields.io/badge/LaTeX-XeLaTeX-green)](https://tug.org/xetex/)
-[![Version](https://img.shields.io/badge/version-1.0.2-blue.svg)](https://github.com/autentisitet/latex-devenv)
+[![Version](https://img.shields.io/badge/version-1.1.0-blue.svg)](https://github.com/autentisitet/latex-delivery-system)
 
-面向本地 LaTeX 工作流的自动化开发环境。Windows 使用 MiKTeX，Bash、Podman 与 CI 使用统一的 Debian/Ubuntu apt TeX Live 环境。
+**面向可复现跨平台 PDF 生产的私有 LaTeX 交付系统。**
+
+系统集成 Windows MiKTeX 与 Debian/Ubuntu TeX Live 环境部署、任务级依赖审计、差异化报告写作 Skills、基于 Podman 的 CI，以及确定性的 XeLaTeX 构建。Windows 使用 MiKTeX 的按需包管理，Bash、Podman 与 CI 则使用统一的 TeX Live 容器工具链。
 
 ## 目录
 
@@ -59,8 +61,8 @@ Get-Content .\install-scoop.ps1
 然后安装 LaTeX 环境：
 
 ```powershell
-git clone https://github.com/autentisitet/latex-devenv.git
-cd latex-devenv
+git clone https://github.com/autentisitet/latex-delivery-system.git
+cd latex-delivery-system
 .\installer.ps1
 ```
 
@@ -73,8 +75,8 @@ cd latex-devenv
 ### Debian / Ubuntu / WSL
 
 ```bash
-git clone https://github.com/autentisitet/latex-devenv.git
-cd latex-devenv
+git clone https://github.com/autentisitet/latex-delivery-system.git
+cd latex-delivery-system
 chmod +x installer.sh ltx-build.sh
 ./installer.sh
 ```
@@ -129,15 +131,15 @@ podman image rm <image-id>
 Linux、macOS 或 WSL：
 
 ```bash
-podman build -t latex-devenv:apt -f Containerfile .
-podman run --rm -it --mount type=bind,source="$PWD/template",target=/workspace/template --workdir /workspace latex-devenv:apt bash -lc "bash ./ltx-build.sh template/lab-report-template/main.tex --clean"
+podman build -t latex-delivery-system:apt -f Containerfile .
+podman run --rm -it --mount type=bind,source="$PWD/template",target=/workspace/template --workdir /workspace latex-delivery-system:apt bash -lc "bash ./ltx-build.sh template/lab-report-template/main.tex --clean"
 ```
 
 Windows PowerShell：
 
 ```powershell
-podman build -t latex-devenv:apt -f Containerfile .
-podman run --rm -it --mount type=bind,source="$($PWD.Path)\template",target=/workspace/template --workdir /workspace latex-devenv:apt bash -lc "bash ./ltx-build.sh template/lab-report-template/main.tex --clean"
+podman build -t latex-delivery-system:apt -f Containerfile .
+podman run --rm -it --mount type=bind,source="$($PWD.Path)\template",target=/workspace/template --workdir /workspace latex-delivery-system:apt bash -lc "bash ./ltx-build.sh template/lab-report-template/main.tex --clean"
 ```
 
 ### 清理容器、镜像和构建缓存
@@ -157,7 +159,7 @@ podman rm -f <container-name-or-id>
 删除这个项目的独立镜像：
 
 ```bash
-podman image rm latex-devenv:apt
+podman image rm latex-delivery-system:apt
 ```
 
 查看构建缓存占用：
@@ -350,7 +352,7 @@ git clean -fdX
 - 主要编译器：XeLaTeX
 - Windows 发行版：MiKTeX
 - Debian/Ubuntu/Podman 发行版：TeX Live
-- 版本：1.0.2
+- 版本：1.1.0
 - 许可证：[MIT](LICENSE)
 
-[返回顶部](#latex-devenv) · [English README](README.md)
+[返回顶部](#latex-delivery-system) · [English README](README.md)

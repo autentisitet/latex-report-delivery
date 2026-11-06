@@ -1,17 +1,17 @@
-# latex-devenv
+# latex-delivery-system
 
 [English](README.md) | [简体中文](README_zh.md)
 
-[![CI/CD Status](https://github.com/autentisitet/latex-devenv/actions/workflows/ltx-ci.yml/badge.svg?branch=main)](https://github.com/autentisitet/latex-devenv/actions/workflows/ltx-ci.yml)
-[![GitHub release](https://img.shields.io/github/v/release/autentisitet/latex-devenv?include_prereleases)](https://github.com/autentisitet/latex-devenv/releases)
+[![CI/CD Status](https://github.com/autentisitet/latex-delivery-system/actions/workflows/ltx-ci.yml/badge.svg?branch=main)](https://github.com/autentisitet/latex-delivery-system/actions/workflows/ltx-ci.yml)
+[![GitHub release](https://img.shields.io/github/v/release/autentisitet/latex-delivery-system?include_prereleases)](https://github.com/autentisitet/latex-delivery-system/releases)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20Debian%2FUbuntu%20%7C%20Podman-blue)](https://github.com/autentisitet/latex-devenv)
+[![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20Debian%2FUbuntu%20%7C%20Podman-blue)](https://github.com/autentisitet/latex-delivery-system)
 [![LaTeX](https://img.shields.io/badge/LaTeX-XeLaTeX-green)](https://tug.org/xetex/)
-[![Version](https://img.shields.io/badge/version-1.0.2-blue.svg)](https://github.com/autentisitet/latex-devenv)
+[![Version](https://img.shields.io/badge/version-1.1.0-blue.svg)](https://github.com/autentisitet/latex-delivery-system)
 
-**A cross-platform automation suite for on-premises LaTeX workflows.**
+**A private LaTeX delivery system for reproducible cross-platform PDF production.**
 
-This suite optimizes LaTeX environment deployment by abstracting the complexities of multi-gigabyte distributions. It implements an orchestration layer that leverages MiKTeX's dynamic JIT (Just-in-Time) package management for storage-constrained environments and TeX Live's monolithic stability for high-concurrency CI/CD pipelines.
+The system combines Windows MiKTeX and Debian/Ubuntu TeX Live setup, task-scoped dependency auditing, differentiated report-writing skills, Podman-based CI, and deterministic XeLaTeX builds. It uses MiKTeX's dynamic JIT (Just-in-Time) package management for storage-constrained Windows environments and a pinned TeX Live container toolchain for consistent local and CI delivery.
 
 ---
 
@@ -84,7 +84,7 @@ Suitable for rapid environment setup without local repository persistence.
 
 ```Powershell
 # Download the pinned revision, then inspect it before execution.
-Invoke-WebRequest https://raw.githubusercontent.com/autentisitet/latex-devenv/b400837586bdce4edbead3a37d414f98663f31cd/installer.ps1 -OutFile installer.ps1
+Invoke-WebRequest https://raw.githubusercontent.com/autentisitet/latex-delivery-system/b400837586bdce4edbead3a37d414f98663f31cd/installer.ps1 -OutFile installer.ps1
 Get-Content .\installer.ps1
 .\installer.ps1
 
@@ -97,7 +97,7 @@ Get-Content .\installer.ps1
 ```Bash
 # Download the pinned revision, then inspect it before execution.
 curl --fail --location --output installer.sh \
-  https://raw.githubusercontent.com/autentisitet/latex-devenv/b400837586bdce4edbead3a37d414f98663f31cd/installer.sh
+  https://raw.githubusercontent.com/autentisitet/latex-delivery-system/b400837586bdce4edbead3a37d414f98663f31cd/installer.sh
 less installer.sh
 bash installer.sh
 
@@ -119,16 +119,16 @@ Recommended for full access to internal build engines and template structures.
 * Windows (PowerShell):
 
 ```powershell
-git clone https://github.com/autentisitet/latex-devenv.git
-cd latex-devenv
+git clone https://github.com/autentisitet/latex-delivery-system.git
+cd latex-delivery-system
 powershell -ExecutionPolicy Bypass -File .\installer.ps1
 ```
 
 * Debian / Ubuntu / WSL (Bash):
 
 ```Bash
-git clone https://github.com/autentisitet/latex-devenv.git
-cd latex-devenv
+git clone https://github.com/autentisitet/latex-delivery-system.git
+cd latex-delivery-system
 chmod +x installer.sh
 ./installer.sh
 ```
@@ -169,15 +169,15 @@ podman image rm <image-id>
 Standalone run on Linux, macOS, or WSL:
 
 ```bash
-podman build -t latex-devenv:apt -f Containerfile .
-podman run --rm -it --mount type=bind,source="$PWD/template",target=/workspace/template --workdir /workspace latex-devenv:apt bash -lc "bash ./ltx-build.sh template/lab-report-template/main.tex --clean"
+podman build -t latex-delivery-system:apt -f Containerfile .
+podman run --rm -it --mount type=bind,source="$PWD/template",target=/workspace/template --workdir /workspace latex-delivery-system:apt bash -lc "bash ./ltx-build.sh template/lab-report-template/main.tex --clean"
 ```
 
 Windows PowerShell:
 
 ```powershell
-podman build -t latex-devenv:apt -f Containerfile .
-podman run --rm -it --mount type=bind,source="$($PWD.Path)\template",target=/workspace/template --workdir /workspace latex-devenv:apt bash -lc "bash ./ltx-build.sh template/lab-report-template/main.tex --clean"
+podman build -t latex-delivery-system:apt -f Containerfile .
+podman run --rm -it --mount type=bind,source="$($PWD.Path)\template",target=/workspace/template --workdir /workspace latex-delivery-system:apt bash -lc "bash ./ltx-build.sh template/lab-report-template/main.tex --clean"
 ```
 
 Remove a standalone container or image:
@@ -185,7 +185,7 @@ Remove a standalone container or image:
 ```bash
 podman ps -a
 podman rm -f <container-name-or-id>
-podman image rm latex-devenv:apt
+podman image rm latex-delivery-system:apt
 ```
 
 Inspect and clean unused build cache:
@@ -203,14 +203,14 @@ The build engine provides a standardized interface for both PowerShell and Bash.
 * Windows
 
 ```powershell
-cd latex-devenv
+cd latex-delivery-system
 powershell -ExecutionPolicy Bypass -File .\ltx-build.ps1 -Template ".\template\lab-report-template\main.tex" -Clean
 ```
 
 * Debian / Ubuntu / WSL
 
 ```bash
-cd latex-devenv
+cd latex-delivery-system
 chmod +x ltx-build.sh
 ./ltx-build.sh "./template/lab-report-template/main.tex" --clean
 ```
@@ -417,5 +417,5 @@ The Podman image cache is Linux-specific. The current Windows job uses a separat
 * **Author**: [@autentisitet](https://github.com/autentisitet)
 * **Compiler**: XeLaTeX (Primary Engine)
 * **Distribution**: MiKTeX (Windows) / TeX Live (Debian, Ubuntu, WSL and Podman)
-* **Version**: 1.0.2
+* **Version**: 1.1.0
 * **License**: [MIT](LICENSE)

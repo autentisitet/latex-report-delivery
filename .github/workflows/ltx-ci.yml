@@ -66,24 +66,24 @@ jobs:
         id: podman-image-cache
         uses: actions/cache/restore@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
         with:
-          path: ~/.cache/latex-devenv/latex-devenv-ci.tar
-          key: latex-devenv-podman-${{ env.PODMAN_CACHE_GENERATION }}-${{ runner.os }}-${{ hashFiles('Containerfile', 'installer.sh', 'scripts/**') }}
+          path: ~/.cache/latex-delivery-system/latex-delivery-system-ci.tar
+          key: latex-delivery-system-podman-${{ env.PODMAN_CACHE_GENERATION }}-${{ runner.os }}-${{ hashFiles('Containerfile', 'installer.sh', 'scripts/**') }}
           restore-keys:
-            latex-devenv-podman-${{ env.PODMAN_CACHE_GENERATION }}-${{ runner.os }}-
+            latex-delivery-system-podman-${{ env.PODMAN_CACHE_GENERATION }}-${{ runner.os }}-
 
       - name: Load cached Podman image
         id: podman-image-load
         if: steps.podman-image-cache.outputs.cache-hit == 'true'
         continue-on-error: true
-        run: podman load --input ~/.cache/latex-devenv/latex-devenv-ci.tar
+        run: podman load --input ~/.cache/latex-delivery-system/latex-delivery-system-ci.tar
 
       - name: Build apt environment with Podman
         if: steps.podman-image-cache.outputs.cache-hit != 'true' || steps.podman-image-load.outcome != 'success'
-        run: podman build --tag latex-devenv:ci --file Containerfile .
+        run: podman build --tag latex-delivery-system:ci --file Containerfile .
 
       - name: Verify LaTeX packages and fonts
         run: |
-          podman run --rm latex-devenv:ci bash -lc '
+          podman run --rm latex-delivery-system:ci bash -lc '
             set -euo pipefail
             for command_name in python3 xelatex latexmk kpsewhich fc-match; do
               if command -v "$command_name" >/dev/null; then
@@ -119,19 +119,19 @@ jobs:
       - name: Save Podman image for later CI runs
         if: (steps.podman-image-cache.outputs.cache-hit != 'true' || steps.podman-image-load.outcome != 'success') && github.event_name == 'push' && github.ref == 'refs/heads/main'
         run: |
-          mkdir -p ~/.cache/latex-devenv
-          podman save --output ~/.cache/latex-devenv/latex-devenv-ci.tar latex-devenv:ci
+          mkdir -p ~/.cache/latex-delivery-system
+          podman save --output ~/.cache/latex-delivery-system/latex-delivery-system-ci.tar latex-delivery-system:ci
 
       - name: Store Podman apt image cache immediately
         if: (steps.podman-image-cache.outputs.cache-hit != 'true' || steps.podman-image-load.outcome != 'success') && github.event_name == 'push' && github.ref == 'refs/heads/main'
         uses: actions/cache/save@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
         with:
-          path: ~/.cache/latex-devenv/latex-devenv-ci.tar
-          key: latex-devenv-podman-${{ env.PODMAN_CACHE_GENERATION }}-${{ runner.os }}-${{ hashFiles('Containerfile', 'installer.sh', 'scripts/**') }}
+          path: ~/.cache/latex-delivery-system/latex-delivery-system-ci.tar
+          key: latex-delivery-system-podman-${{ env.PODMAN_CACHE_GENERATION }}-${{ runner.os }}-${{ hashFiles('Containerfile', 'installer.sh', 'scripts/**') }}
 
       - name: Exercise SDL with real TeX packages in the container
         run: |
-          podman run --rm latex-devenv:ci \
+          podman run --rm latex-delivery-system:ci \
             python3 -m scripts.test_ltx_deps_integration \
             template/lab-report-template/main.tex \
             --task-prefix ci-container
@@ -142,7 +142,7 @@ jobs:
             --volume "${PWD}/template:/workspace/template" \
             --volume "${PWD}/ltx-build.sh:/workspace/ltx-build.sh:ro" \
             --workdir /workspace \
-            latex-devenv:ci \
+            latex-delivery-system:ci \
             bash -lc '
               set -e
               for template in \
@@ -184,9 +184,9 @@ jobs:
             ~/scoop
             ~/AppData/Local/MiKTeX
             ~/AppData/Roaming/MiKTeX
-          key: latex-devenv-miktex-${{ env.WINDOWS_CACHE_GENERATION }}-${{ runner.os }}-b0ee913-${{ hashFiles('installer.ps1') }}
+          key: latex-delivery-system-miktex-${{ env.WINDOWS_CACHE_GENERATION }}-${{ runner.os }}-b0ee913-${{ hashFiles('installer.ps1') }}
           restore-keys: |
-            latex-devenv-miktex-${{ env.WINDOWS_CACHE_GENERATION }}-${{ runner.os }}-b0ee913-
+            latex-delivery-system-miktex-${{ env.WINDOWS_CACHE_GENERATION }}-${{ runner.os }}-b0ee913-
 
       - name: Probe restored Windows environment
         id: windows-cache-probe
@@ -305,7 +305,7 @@ jobs:
             ~/scoop
             ~/AppData/Local/MiKTeX
             ~/AppData/Roaming/MiKTeX
-          key: latex-devenv-miktex-${{ env.WINDOWS_CACHE_GENERATION }}-${{ runner.os }}-b0ee913-${{ hashFiles('installer.ps1') }}
+          key: latex-delivery-system-miktex-${{ env.WINDOWS_CACHE_GENERATION }}-${{ runner.os }}-b0ee913-${{ hashFiles('installer.ps1') }}
 
       - name: Exercise SDL with real TeX packages on Windows
         shell: pwsh
