@@ -4,14 +4,13 @@ on:
   push:
     branches: [main]
   pull_request:
-    branches: [main]
   workflow_dispatch:
 
 env:
   CI: true
   CONTINUOUS_INTEGRATION: true
-  PODMAN_CACHE_GENERATION: 2026-08
-  WINDOWS_CACHE_GENERATION: 2026-08
+  PODMAN_CACHE_GENERATION: 2026-12
+  WINDOWS_CACHE_GENERATION: 2026-12
 
 permissions:
   contents: read
@@ -45,10 +44,11 @@ jobs:
             scripts.test_ltx_deps_cli \
             scripts.test_skill_evals
 
-      - name: Validate skill packages
+      - name: Validate skill packages and eval fixtures
         run: |
           python3 -m pip install --quiet pyyaml
           python3 scripts/validate_skills.py
+          python3 scripts/validate_skill_evals.py
 
   build-apt-container:
     if: github.actor != 'github-actions[bot]'

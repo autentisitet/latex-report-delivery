@@ -294,7 +294,7 @@ The repository ignores `/.ltx-deps.json` and its short-lived lock because they c
 
 SDL is tested at three levels: function-level unit tests; CLI end-to-end tests that launch a separate process with a controlled fake `kpsewhich`; and real `kpsewhich` integration checks in Linux TeX Live and Windows MiKTeX CI. The CLI tests verify separate records for two tasks sharing one `main.tex` and verify that a changed environment overrides an older successful ledger record.
 
-`evals/skill-routing.json` contains direct and boundary cases for the three skills. CI validates the fixture schema, coverage, and referenced skill packages. This protects the evaluation corpus, but it is not an automated score of model behavior; confirming that a model actually routes and responds correctly still requires an independent Codex run or a dedicated eval runner that executes the prompts and reviews the outputs.
+`evals/train_queries.json` and `evals/validation_queries.json` hold a fixed 60/40 routing split: eight positive and eight negative queries per skill across direct, indirect, embedded, and boundary categories. CI validates the dataset schema, label coverage, split ratio, and skill references offline; this is not an automated score of model behavior. Confirming that a model actually routes and responds correctly still requires a separate Codex eval runner that executes the prompts and reviews the outputs.
 
 On Windows, the installer uses the `python` manifest from Scoop's official Main bucket (`scoop install python`); that manifest exports both `python` and `python3` shims. Linux and Podman install `python3` through apt.
 
@@ -396,7 +396,7 @@ LtxEngine validates the SDL tooling and every template on both Windows/MiKTeX an
 
 * **Reusable Podman image cache:** CI saves the completed apt/TeX Live image after its dependency smoke test. The cache key hashes Containerfile, installer.sh, and `scripts/**`, includes a version marker, and provides a platform-specific restore prefix. If the cached archive cannot be loaded, CI rebuilds the image.
 
-* **Non-interactive execution:** apt uses non-interactive mode, MiKTeX disables user interaction and enables automatic package installation, and Windows CI skips SumatraPDF and all desktop GUI components. Linux template builds have an eight-minute limit; Windows setup and compilation steps have independent hard timeouts.
+* **Non-interactive execution:** apt uses non-interactive mode, MiKTeX disables user interaction and enables automatic package installation only in CI (local installs leave MiKTeX global behavior untouched; opt in locally with `-AutoInstall`), and Windows CI skips SumatraPDF and all desktop GUI components. Linux template builds have an eight-minute limit; Windows setup and compilation steps have independent hard timeouts.
 
 * **Artifact output:** Podman-generated PDFs are uploaded as the `pdf-assets-apt-podman` artifact. CI never commits generated PDFs back to the repository; no automation actor needs write access to `main`.
 

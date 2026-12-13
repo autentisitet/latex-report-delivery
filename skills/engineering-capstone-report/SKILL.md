@@ -137,15 +137,12 @@ description: 面向普通工科毕业设计、课程设计和工程作品的开�
 - 把“设计了流程、完成了测试、制作了界面”当创新点 → 创新点必须落到明确痛点和可观察指标。
 - 答辩用长并列句容易整段垮掉 → 结论先行，短句递进，并提前准备压测问题。
 
----
+## 交付（仓库内）
 
-## LaTeX 交付
+本 skill 为 repo-scoped：只在 latex-delivery-system 仓库内使用，依赖仓库根目录的 `scripts/` 与 `template/`。
 
-在用户要求生成仓库内 LaTeX 文档时：
+- 报告类：`template/lab-report-template/main.tex`
+- 答辩 slides：`template/paper-slides-template/main.tex`
+- 路演/汇报 slides：`template/ppt-template/main.tex`
 
-1. 优先复用现有模板和 `.sty`，使用 UTF-8 与 XeLaTeX。
-2. 保留学校规定的封面、目录、编号和参考文献格式。
-3. 写入用户文本时正确处理 LaTeX 特殊字符，不破坏公式和命令。
-4. 编译前，Linux、macOS 或容器运行 `python3 scripts/ltx_deps.py ensure engineering-capstone-report <main.tex> --task <task-id>`；Windows 运行 `python scripts/ltx_deps.py ensure engineering-capstone-report <main.tex> --task <task-id>`。`task-id` 必须对该交付任务稳定且唯一；同一目录或同一个 `main.tex` 承载不同任务时使用不同 ID。此命令先核验并记录当前环境；若报告缺包，取得用户对系统安装的许可后，再以同一任务 ID 加 `--install` 重跑。只有由该命令实际完成的安装才标记为该任务安装，不要把用户在其他终端手动安装的包猜测为本任务产物。
-5. 使用 `bash ./ltx-build.sh <main.tex> --clean`；Windows 使用 `.\ltx-build.ps1`。
-6. 检查目录、交叉引用、图片清晰度、溢出和最终 PDF，而不只检查源码。
+编译前先运行 `python3 scripts/ltx_deps.py ensure engineering-capstone-report <main.tex> --task <task-id>`（Windows 用 `python`），随后 `bash ./ltx-build.sh <main.tex> --clean`（Windows 用 `.\ltx-build.ps1`）。依赖账本与构建的完整说明见仓库 README 的「Skill 依赖账本」和「构建模板」章节。

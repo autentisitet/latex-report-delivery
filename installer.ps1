@@ -26,6 +26,11 @@
       profile directory.
     - Context: Use this when you want to share the LaTeX binaries across all system accounts.
 
+.PARAMETER AutoInstall
+    Opt in to setting MiKTeX's global automatic-package-install and non-interactive
+    mode on the local machine. Off by default so a normal install does not rewrite
+    MiKTeX's global behavior; GitHub Actions applies these settings automatically.
+
 .NOTES
     RATIONALE: Why MiKTeX instead of TeX Live for Windows?
     1. ON-DEMAND INSTALLATION: MiKTeX's "Just-in-Time" package management allows a
@@ -43,13 +48,19 @@
 .EXAMPLE
     .\installer.ps1 -MpmGlobal -ScoopGlobal
     Performs a full system-wide installation, ideal for setting up a fresh CI runner.
+
+.EXAMPLE
+    .\installer.ps1 -AutoInstall
+    Installs for the current user and also enables MiKTeX automatic package
+    installation plus non-interactive mode locally.
 #>
 
 param (
     [switch]$Mirror = $false,
     [switch]$Help = $false,
     [switch]$MpmGlobal = $false,
-    [switch]$ScoopGlobal = $false
+    [switch]$ScoopGlobal = $false,
+    [switch]$AutoInstall = $false
 )
 
 $ErrorActionPreference = 'Stop'
@@ -250,18 +261,26 @@ if (!(Get-Command initexmf -ErrorAction SilentlyContinue)) {
     throw "MiKTeX initialization completed, but initexmf is still unavailable under $ScoopRoot."
 }
 
-# These settings must be applied even when Scoop has already exposed initexmf.
-# The old conditional skipped them after a fresh Scoop install, so XeLaTeX could
-# wait forever for a missing-package prompt in a non-interactive CI session.
-Invoke-NativeCommand initexmf (@('--set-config-value=[MPM]AutoInstall=1') + $MpmArgs)
-Invoke-NativeCommand initexmf (@('--set-config-value=[General]AllowUserInteractions=0') + $MpmArgs)
+# AutoInstall and non-interactive mode are required only for unattended CI runs.
+# Applying them globally would silently change MiKTeX behavior for every project
+# on the user's machine, so keep them scoped to GitHub Actions or the explicit
+# -AutoInstall switch. Local installs keep MiKTeX's default prompts.
+if ($env:GITHUB_ACTIONS -eq 'true' -or $AutoInstall) {
+    Invoke-NativeCommand initexmf (@('--set-config-value=[MPM]AutoInstall=1') + $MpmArgs)
+    Invoke-NativeCommand initexmf (@('--set-config-value=[General]AllowUserInteractions=0') + $MpmArgs)
+}
 Invoke-NativeCommand initexmf (@('--mkmaps', '--quiet') + $MpmArgs)
 
-Write-Host "Installing required LaTeX packages via mpm..." -ForegroundColor Cyan
+$MpmRepoArgs = @()
 if ($Mirror -and -not $env:GITHUB_ACTIONS) {
-    Write-Host "Mirror flag detected. Switching MiKTeX to TUNA mirror..." -ForegroundColor Green
-    Invoke-NativeCommand mpm ($MpmArgs + '--set-repository=https://mirrors.tuna.tsinghua.edu.cn/CTAN/systems/win32/miktex/tm/packages/')
+    Write-Host "Mirror flag detected. Using the TUNA mirror for this install only..." -ForegroundColor Green
+    $MpmRepoArgs = @('--repository=https://mirrors.tuna.tsinghua.edu.cn/CTAN/systems/win32/miktex/tm/packages/')
 }
+
+Write-Host "Refreshing MiKTeX package database..." -ForegroundColor Cyan
+Invoke-NativeCommand mpm ($MpmArgs + $MpmRepoArgs + '--update-db')
+
+Write-Host "Installing required LaTeX packages via mpm..." -ForegroundColor Cyan
 $RequiredMiKTeXPackages = @(
     'latexmk',
     'amsmath',
@@ -283,10 +302,11 @@ $RequiredMiKTeXPackages = @(
     'tcolorbox',
     'unicode-math',
     'url',
-    'xcolor'
+    'xcolor',
+    'xeCJK'
 )
 foreach ($Package in $RequiredMiKTeXPackages) {
-    Invoke-NativeCommand mpm ($MpmArgs + "--install=$Package")
+    Invoke-NativeCommand mpm ($MpmArgs + $MpmRepoArgs + "--install=$Package")
 }
 Githubendgroup
 

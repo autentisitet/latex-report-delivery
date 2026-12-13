@@ -183,15 +183,11 @@ description: 面向创业融资、创新创业竞赛、创业基金和项目路�
 - 把壁垒写成资产清单 → 说明竞争者复制价值闭环所需的时间、资金、渠道或合规成本。
 - 财务预测与人员、销量、价格、产能脱节 → 让预测联动假设，并给出敏感性和降级方案。
 
----
+## 交付（仓库内）
 
-## LaTeX 交付
+本 skill 为 repo-scoped：只在 latex-delivery-system 仓库内使用，依赖仓库根目录的 `scripts/` 与 `template/`。
 
-在用户要求生成仓库内 LaTeX 文档时：
+- 路演/汇报 slides：`template/ppt-template/main.tex`
+- 申报书等长文档：基于 `template/lab-report-template/main.tex` 改造
 
-1. 优先复用现有申报或路演模板和 `.sty`，使用 UTF-8 与 XeLaTeX。
-2. 正文以叙述和证据链为主；表格只用于真正需要横向比较的数据。
-3. 对来源、假设和图表保留可追溯标注。
-4. 编译前，Linux、macOS 或容器运行 `python3 scripts/ltx_deps.py ensure startup-funding-application <main.tex> --task <task-id>`；Windows 运行 `python scripts/ltx_deps.py ensure startup-funding-application <main.tex> --task <task-id>`。`task-id` 必须对该交付任务稳定且唯一；同一目录或同一个 `main.tex` 承载不同任务时使用不同 ID。此命令先核验并记录当前环境；若报告缺包，取得用户对系统安装的许可后，再以同一任务 ID 加 `--install` 重跑。只有由该命令实际完成的安装才标记为该任务安装，不要把用户在其他终端手动安装的包猜测为本任务产物。
-5. 使用 `bash ./ltx-build.sh <main.tex> --clean`；Windows 使用 `.\ltx-build.ps1`。
-6. 检查图表可读性、数字一致性、交叉引用和最终 PDF，而不只检查源码。
+编译前先运行 `python3 scripts/ltx_deps.py ensure startup-funding-application <main.tex> --task <task-id>`（Windows 用 `python`），随后 `bash ./ltx-build.sh <main.tex> --clean`（Windows 用 `.\ltx-build.ps1`）。依赖账本与构建的完整说明见仓库 README 的「Skill 依赖账本」和「构建模板」章节。

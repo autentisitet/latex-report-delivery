@@ -250,7 +250,7 @@ python .\scripts\ltx_deps.py ensure engineering-capstone-report `
 
 SDL 测试分三层：函数级单元测试；使用独立进程和假 `kpsewhich` 的 CLI 端到端测试；Linux TeX Live 与 Windows MiKTeX CI 中使用真实 `kpsewhich` 的集成测试。CLI 测试会实际验证同一 `main.tex` 的两个任务独立记账，并在可用宏包发生变化后确认旧 ledger 不会跳过重新检查。
 
-`evals/skill-routing.json` 保存三个 skill 的直接场景和边界场景。CI 会检查夹具结构、覆盖范围和所引用的 skill 是否存在；这能防止 eval 用例丢失，但不等于真实模型行为已经自动评分。要验证模型是否真的选对 skill 并遵循约束，还需要独立 Codex 会话或专门的 eval runner 执行这些 prompt 并审阅输出。
+`evals/train_queries.json` 与 `evals/validation_queries.json` 保存固定的 60/40 路由划分：每个 skill 8 条正向 + 8 条负向 query，覆盖 direct、indirect、embedded、boundary 四类。CI 会离线校验数据集 schema、标签覆盖、划分比例和 skill 引用；这不等于真实模型行为已经自动评分。要验证模型是否真的选对 skill 并遵循约束，还需要独立 Codex eval runner 执行这些 prompt 并审阅输出。
 
 Windows 安装器使用 Scoop 官方 Main bucket 中的 `python` manifest，因此命令是 `scoop install python`；该 manifest 同时提供 `python` 和 `python3` shim。Linux 安装器和 Podman 镜像安装 `python3`。
 
@@ -301,7 +301,7 @@ Podman 镜像缓存只适用于 Linux。Windows CI 使用独立的 Scoop/MiKTeX 
 
 CI 的运行约束：
 
-- apt 使用无交互模式；MiKTeX 禁止用户交互并启用宏包自动安装。
+- apt 使用无交互模式；MiKTeX 仅在 CI 中禁止用户交互并启用宏包自动安装，本地安装默认不改写这些全局行为（需要时显式加 `-AutoInstall`）。
 - Windows CI 跳过 SumatraPDF 和所有桌面组件。
 - Linux 模板构建、Windows 安装和 Windows 编译都有独立硬超时。
 
@@ -321,7 +321,8 @@ CI 的运行约束：
 
 目前脚本已调整为：
 
-- 无论 MiKTeX 是否已经初始化，都设置自动安装与禁止用户交互。
+- 仅在 CI 中设置自动安装与禁止用户交互；本地安装默认不修改 MiKTeX 全局行为，需要本地非交互编译时显式加 `-AutoInstall`。
+- 安装前刷新 MiKTeX 包数据库（`mpm --update-db`），并显式预装 `xeCJK`，避免 ctex 的间接依赖缺包。
 - 检查 Scoop、MiKTeX 原生命令的退出码，失败时立即终止。
 - 全局安装时使用全局 Scoop 根目录查找 MiKTeX。
 - CI 中跳过不需要的 SumatraPDF。

@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "split_seed": 20261213,
+  "split": "validation",
+  "queries": [
+    {"id": "cap-v01", "skill": "engineering-capstone-report", "query": "这个项目有市场价值，但这是本科毕设，请按工程闭环而不是融资来讲。", "should_trigger": true, "category": "boundary"},
+    {"id": "cap-v02", "skill": "engineering-capstone-report", "query": "答辩材料每页只承担一个判断，结论先行。", "should_trigger": true, "category": "direct"},
+    {"id": "cap-v03", "skill": "engineering-capstone-report", "query": "帮我把 SOP 从启动到故障恢复写完整。", "should_trigger": true, "category": "indirect"},
+    {"id": "cap-v04", "skill": "engineering-capstone-report", "query": "帮我审一下这篇论文的方法是否可复现。", "should_trigger": false, "category": "boundary"},
+    {"id": "cap-v05", "skill": "engineering-capstone-report", "query": "帮我润色一段英文邮件。", "should_trigger": false, "category": "direct"},
+    {"id": "cap-v06", "skill": "engineering-capstone-report", "query": "我的 Docker 构建失败，帮我看下 Dockerfile。", "should_trigger": false, "category": "embedded"},
+    {"id": "res-v01", "skill": "engineering-research-report", "query": "固定主指标、基线和停止规则，避免选择性报告。", "should_trigger": true, "category": "direct"},
+    {"id": "res-v02", "skill": "engineering-research-report", "query": "这是系统研究，不是普通毕设，要写系统设计和评测。", "should_trigger": true, "category": "boundary"},
+    {"id": "res-v03", "skill": "engineering-research-report", "query": "学术答辩按问题-缺口-主张来组织。", "should_trigger": true, "category": "indirect"},
+    {"id": "res-v04", "skill": "engineering-research-report", "query": "写一个产品落地页文案。", "should_trigger": false, "category": "boundary"},
+    {"id": "res-v05", "skill": "engineering-research-report", "query": "给这段代码写注释。", "should_trigger": false, "category": "direct"},
+    {"id": "res-v06", "skill": "engineering-research-report", "query": "帮我看这个 CI 配置为什么挂掉。", "should_trigger": false, "category": "embedded"},
+    {"id": "fund-v01", "skill": "startup-funding-application", "query": "按单位经济性整理客单价、毛利、CAC 和回款周期。", "should_trigger": true, "category": "direct"},
+    {"id": "fund-v02", "skill": "startup-funding-application", "query": "技术型产品，但材料要讲商业价值而不是算法。", "should_trigger": true, "category": "boundary"},
+    {"id": "fund-v03", "skill": "startup-funding-application", "query": "创新创业竞赛申报书，要匹配评分项。", "should_trigger": true, "category": "indirect"},
+    {"id": "fund-v04", "skill": "startup-funding-application", "query": "写一份产品需求文档 PRD。", "should_trigger": false, "category": "boundary"},
+    {"id": "fund-v05", "skill": "startup-funding-application", "query": "生成公司组织架构图。", "should_trigger": false, "category": "direct"},
+    {"id": "fund-v06", "skill": "startup-funding-application", "query": "我的账单分类想用 SQL 汇总，帮我写查询。", "should_trigger": false, "category": "embedded"}
+  ]
+}

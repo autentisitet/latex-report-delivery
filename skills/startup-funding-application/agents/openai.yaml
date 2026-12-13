@@ -1,4 +1,4 @@
 interface:
-  display_name: "创业融资与项目申报"
-  short_description: "验证真实客户痛点、完整商业闭环、竞争壁垒与融资里程碑"
+  display_name: "Startup Funding & Applications"
+  short_description: "Real customer pain, working business loop, fundable milestones"
   default_prompt: "Use $startup-funding-application to build an evidence-backed funding application or pitch and challenge weak market, traction, and financial claims."

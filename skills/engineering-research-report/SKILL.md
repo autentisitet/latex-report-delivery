@@ -161,15 +161,11 @@ description: 面向工科科研问题、实验研究、算法或系统方法论�
 - 把“国内研究较少”直接当创新 → 明确定位知识、方法或验证缺口，引用可核验。
 - 相关工作写成论文摘要列表 → 按方法族、假设和局限比较。
 
----
+## 交付（仓库内）
 
-## LaTeX 交付
+本 skill 为 repo-scoped：只在 latex-delivery-system 仓库内使用，依赖仓库根目录的 `scripts/` 与 `template/`。
 
-在用户要求生成仓库内 LaTeX 文档时：
+- 学术 slides：`template/paper-slides-template/main.tex`
+- 论文正文：优先复用仓库内模板与本地 `.sty`，没有完全匹配的模板时基于现有模板改造
 
-1. 优先复用论文模板、参考文献样式和本地 `.sty`，使用 UTF-8 与 XeLaTeX。
-2. 公式使用数学环境，统一符号并解释首次出现的变量。
-3. 图表编号、图注、交叉引用和参考文献必须能通过编译解析。
-4. 编译前，Linux、macOS 或容器运行 `python3 scripts/ltx_deps.py ensure engineering-research-report <main.tex> --task <task-id>`；Windows 运行 `python scripts/ltx_deps.py ensure engineering-research-report <main.tex> --task <task-id>`。`task-id` 必须对该交付任务稳定且唯一；同一目录或同一个 `main.tex` 承载不同任务时使用不同 ID。此命令先核验并记录当前环境；若报告缺包，取得用户对系统安装的许可后，再以同一任务 ID 加 `--install` 重跑。只有由该命令实际完成的安装才标记为该任务安装，不要把用户在其他终端手动安装的包猜测为本任务产物。
-5. 使用 `bash ./ltx-build.sh <main.tex> --clean`；Windows 使用 `.\ltx-build.ps1`。
-6. 检查公式溢出、浮动体位置、引用缺失和最终 PDF，而不只检查源码。
+编译前先运行 `python3 scripts/ltx_deps.py ensure engineering-research-report <main.tex> --task <task-id>`（Windows 用 `python`），随后 `bash ./ltx-build.sh <main.tex> --clean`（Windows 用 `.\ltx-build.ps1`）。依赖账本与构建的完整说明见仓库 README 的「Skill 依赖账本」和「构建模板」章节。
