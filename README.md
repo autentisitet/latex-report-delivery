@@ -19,10 +19,10 @@ The system combines Windows MiKTeX and Debian/Ubuntu TeX Live setup, task-scoped
 
 * [⚠️ Prerequisite & Notices](#prerequisites)
 * [🛠 Quick Start & Deployment](#setup-guide)
+* [🆚 Why not Overleaf?](#vs-overleaf)
 * [🛠 Installer Configuration](#installer-config)
 * [🏗 The Enhanced Build Engine](#build-engine)
 * [📒 Skill Dependency Ledger](#skill-dependency-ledger)
-* [↩️ Line-ending Policy](#line-endings)
 * [🛠 Maintenance & Troubleshooting](#maintenance)
 * [🚀 CI/CD Integration](#cicd)
 * [📄 Metadata & License](#metadata)
@@ -191,6 +191,23 @@ chmod +x ltx-build.sh
 
 ---
 
+## 🆚 Why not Overleaf? <a id="vs-overleaf"></a>
+
+Overleaf (browser and desktop clients) is convenient for quick collaboration, but this repo solves a different job: reproducible, offline, auditable delivery.
+
+| Dimension | This repo | Overleaf |
+| --- | --- | --- |
+| Compile environment | Local MiKTeX / TeX Live, mirrored by the same Podman image in CI | Platform-managed TeX Live; package set and versions are outside your control |
+| Offline use | Full offline compile | Browser/desktop clients depend on the platform for sync and compile |
+| Reproducibility | Same apt package list locally and in CI; deterministic XeLaTeX builds | The same project can compile differently as the platform updates |
+| Dependency audit | SDL records and re-verifies packages per task | Opaque; whatever the platform has installed |
+| Quotas | No compile-timeout or project-count limits | Platform limits apply |
+| Git/CI | Native git, PR checks, PDF artifacts | Git sync is a platform feature with its own constraints |
+
+The repo is not a drop-in replacement for Overleaf's real-time multi-user editing; it wins on reproducibility, offline work, and auditability.
+
+---
+
 ## 🛠 Installer Configuration <a id="installer-config"></a>
 
 The `installer` script supports the following parameters for environment customization:
@@ -326,7 +343,7 @@ not output quality; the run was not iterated or tuned.
 <details>
 <summary>How to read: confusion matrix</summary>
 
-Rows are the expectation (positive = the skill should be read, negative = it should not) and columns are the observation (loaded / not loaded / inconclusive). The good cells are TP=69 (top-left) and TN=56 (middle); FP=8 (bottom-left) are negative cases that wrongly triggered a skill, and FN=3 (top-middle) are positive cases that were missed. The main problem here is the 8 false activations — fix boundary/embedded negative cases in the descriptions first.
+Rows are the expectation (positive = the skill should be read, negative = it should not) and columns are the observation (loaded / not loaded / inconclusive). The good cells are TP=69 (top-left) and TN=56 (bottom-middle); FP=8 (bottom-left) are negative cases that wrongly triggered a skill, and FN=3 (top-middle) are positive cases that were missed. The main problem here is the 8 false activations — fix boundary/embedded negative cases in the descriptions first.
 </details>
 
 ![Per-skill precision and recall](assets/evals/routing-per-skill.png)
@@ -376,30 +393,6 @@ Each query ran 3 times; the x-axis is how often the target skill was read across
 
 This is infrastructure noise, not routing quality: timeout / process failure / output cap left those sessions without usable evidence, so they are excluded from the P/R/F1 denominators. Eight trials here (4 timeout + 4 other, 5.6%) is acceptable; a high rate means fix the eval environment, not the skills.
 </details>
-
----
-
-## ↩️ Line-ending Policy <a id="line-endings"></a>
-
-`.gitattributes` stores normalized text as LF in the Git index. PowerShell and batch files use CRLF in Windows working trees, while Shell, Python, YAML, Markdown, LaTeX, and container configuration remain LF. This prevents line-ending-only rewrites from appearing as full-file changes without hiding real whitespace edits.
-
-Recommended per-clone settings:
-
-```bash
-git config --local core.autocrlf false
-git config --local core.eol lf
-git config --local core.safecrlf true
-```
-
-After pulling the new attributes, an existing mixed checkout can be normalized once, after saving or committing intentional edits:
-
-```bash
-git add --renormalize .
-git status --short
-git diff --cached --check
-```
-
-Do not use `-w` or globally disable whitespace checks merely to hide LF/CRLF churn; those approaches can also conceal real changes.
 
 ---
 

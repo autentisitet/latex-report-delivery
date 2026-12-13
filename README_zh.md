@@ -16,13 +16,12 @@
 
 - [前置要求](#zh-prerequisites)
 - [快速开始](#zh-quick-start)
+- [与 Overleaf 的对比](#zh-vs-overleaf)
 - [Podman 容器](#zh-podman)
 - [安装参数](#zh-installer)
 - [构建模板](#zh-build)
 - [Skill 依赖账本](#zh-sdl)
-- [换行符策略](#zh-line-endings)
 - [CI/CD](#zh-ci)
-- [Windows CI 超时说明](#zh-windows-timeout)
 - [维护与许可证](#zh-maintenance)
 
 ---
@@ -88,6 +87,23 @@ chmod +x installer.sh ltx-build.sh
 ```
 
 镜像配置仅通过临时 apt sources 文件传入，不会覆盖系统原有的软件源。
+
+---
+
+## 与 Overleaf 的对比 <a id="zh-vs-overleaf"></a>
+
+Overleaf（浏览器端与桌面端）适合快速协作，但这个仓库解决的是另一件事：可复现、可离线、可审计的交付。
+
+| 维度 | 本仓库 | Overleaf |
+| --- | --- | --- |
+| 编译环境 | 本地 MiKTeX / TeX Live，CI 用同一 Podman 镜像 | 平台托管 TeX Live，宏包与版本不受你控制 |
+| 离线 | 完全离线编译 | 浏览器/桌面端依赖平台同步与编译 |
+| 可复现 | 本地与 CI 同一 apt 包列表，确定性 XeLaTeX 构建 | 平台升级后同一项目可能编译结果不同 |
+| 依赖审计 | SDL 按任务记录并复验宏包 | 不透明，平台装了什么就用什么 |
+| 配额 | 无编译时长 / 项目数限制 | 平台按套餐设限 |
+| Git/CI | 原生 git、PR 检查、PDF artifact | Git 同步是平台功能，有其限制 |
+
+本仓库不是 Overleaf 的实时多人协作替代品；优势在可复现、可离线、可审计。
 
 ---
 
@@ -299,7 +315,7 @@ Windows 安装器使用 Scoop 官方 Main bucket 中的 `python` manifest，因�
 <details>
 <summary>怎么读：混淆矩阵</summary>
 
-行是预期（positive = 该 skill 应被读取，negative = 不应被读取），列是观测（loaded = 读到了入口，not loaded = 没读，inconclusive = 基础设施失败拿不到证据）。左上角 TP=69、中排 TN=56 是好格子；左下 FP=8 是负样本误触发、上中 FN=3 是正样本漏读。本次主要问题是 8 个 FP——"不该触发却触发"，应优先修 boundary/embedded 负样本的 description 边界。
+行是预期（positive = 该 skill 应被读取，negative = 不应被读取），列是观测（loaded = 读到了入口，not loaded = 没读，inconclusive = 基础设施失败拿不到证据）。左上角 TP=69、下中 TN=56 是好格子；左下 FP=8 是负样本误触发、上中 FN=3 是正样本漏读。本次主要问题是 8 个 FP——"不该触发却触发"，应优先修 boundary/embedded 负样本的 description 边界。
 </details>
 
 ![Per-skill precision and recall](assets/evals/routing-per-skill.png)
@@ -352,30 +368,6 @@ precision 是"触发了就触发对"，recall 是"该触发的都触发到了"�
 
 ---
 
-## 换行符策略 <a id="zh-line-endings"></a>
-
-`.gitattributes` 负责仓库级换行规范：Git 索引中的文本统一存储为 LF；PowerShell、批处理脚本在 Windows 工作树中使用 CRLF；Shell、Python、YAML、Markdown、LaTeX 和容器配置始终使用 LF。这样 Git 不会把整份文件的 LF/CRLF 转换显示成内容修改，同时真正的文本变更仍会进入 diff。
-
-推荐为当前克隆设置：
-
-```bash
-git config --local core.autocrlf false
-git config --local core.eol lf
-git config --local core.safecrlf true
-```
-
-拉取新的 `.gitattributes` 后，如工作树已经混有旧换行符，可在确认当前修改已保存后执行一次：
-
-```bash
-git add --renormalize .
-git status --short
-git diff --cached --check
-```
-
-`git add --renormalize .` 会重建索引中的文本表示，不应在有未确认改动时盲目执行。不要使用 `-w` 或全局关闭换行检查来“忽略”差异，因为那也可能隐藏真实空白修改。
-
----
-
 ## CI/CD <a id="zh-ci"></a>
 
 当前 GitHub Actions 会并行检查 Windows/MiKTeX 和 Linux/Podman/TeX Live；两者使用不同的工具链和缓存目录，因此保留为两个独立 job，而不是强行合并成一个包含大量条件分支的 matrix job。只有 Podman 生成的 PDF 被视为最终版本：
@@ -415,21 +407,6 @@ CI 的运行约束：
 - PR 可以读取 main 的可信缓存，但不能写入新缓存或推送文件。
 - Windows job 会校验固定的 Scoop 安装器提交；apt、Scoop 和 MiKTeX 分别校验各自的包或元数据。
 - TUNA 镜像使用 HTTPS。剩余供应链边界是 Ubuntu、Scoop、MiKTeX、GitHub 和 Docker Hub 的上游基础设施。
-
----
-
-## Windows CI 超时说明 <a id="zh-windows-timeout"></a>
-
-旧版 `installer.ps1` 的 MiKTeX 初始化条件存在问题：Scoop 安装 MiKTeX 后，`initexmf` 已经出现在 PATH 中，脚本因此跳过 `AutoInstall` 和无交互配置。编译遇到缺包时会等待用户确认，而 CI 无法输入，最终只能等到 job 超时。
-
-目前脚本已调整为：
-
-- 仅在 CI 中设置自动安装与禁止用户交互；本地安装默认不修改 MiKTeX 全局行为，需要本地非交互编译时显式加 `-AutoInstall`。
-- 安装前刷新 MiKTeX 包数据库（`mpm --update-db`），并显式预装 `xeCJK`，避免 ctex 的间接依赖缺包。
-- 检查 Scoop、MiKTeX 原生命令的退出码，失败时立即终止。
-- 全局安装时使用全局 Scoop 根目录查找 MiKTeX。
-- CI 中跳过不需要的 SumatraPDF。
-- 使用全局安装参数但没有管理员权限时立即报错。
 
 ---
 
