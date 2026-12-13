@@ -180,7 +180,7 @@ jobs:
             template/ppt-template/main.pdf
           if-no-files-found: error
 
-   build-windows:
+  build-windows:
     if: github.actor != 'github-actions[bot]'
     runs-on: windows-latest
     timeout-minutes: 45
@@ -346,4 +346,3 @@ jobs:
               if ($LASTEXITCODE -ne 0) { throw "Windows build failed: $template" }
               Write-Host '::endgroup::'
           }
- 
