@@ -106,14 +106,14 @@ on May 13-14, 2026; later versions are dated on their release commits.
 
 - Initial release of the ltx-engine automation suite.
 
-[Unreleased]: https://github.com/autentisitet/latex-delivery-system/compare/v1.2.0...main
-[v1.2.0]: https://github.com/autentisitet/latex-delivery-system/releases/tag/v1.2.0
-[v1.1.0]: https://github.com/autentisitet/latex-delivery-system/releases/tag/v1.1.0
-[v1.0.2]: https://github.com/autentisitet/latex-delivery-system/releases/tag/v1.0.2
-[v1.0.1]: https://github.com/autentisitet/latex-delivery-system/releases/tag/v1.0.1
-[v1.0.0]: https://github.com/autentisitet/latex-delivery-system/releases/tag/v1.0.0
-[v0.4.0]: https://github.com/autentisitet/latex-delivery-system/releases/tag/v0.4.0
-[v0.3.0]: https://github.com/autentisitet/latex-delivery-system/releases/tag/v0.3.0
-[v0.2.1]: https://github.com/autentisitet/latex-delivery-system/releases/tag/v0.2.1
-[v0.2.0]: https://github.com/autentisitet/latex-delivery-system/releases/tag/v0.2.0
-[v0.1.0]: https://github.com/autentisitet/latex-delivery-system/releases/tag/v0.1.0
+[Unreleased]: https://github.com/autentisitet/latex-report-delivery/compare/v1.2.0...main
+[v1.2.0]: https://github.com/autentisitet/latex-report-delivery/releases/tag/v1.2.0
+[v1.1.0]: https://github.com/autentisitet/latex-report-delivery/releases/tag/v1.1.0
+[v1.0.2]: https://github.com/autentisitet/latex-report-delivery/releases/tag/v1.0.2
+[v1.0.1]: https://github.com/autentisitet/latex-report-delivery/releases/tag/v1.0.1
+[v1.0.0]: https://github.com/autentisitet/latex-report-delivery/releases/tag/v1.0.0
+[v0.4.0]: https://github.com/autentisitet/latex-report-delivery/releases/tag/v0.4.0
+[v0.3.0]: https://github.com/autentisitet/latex-report-delivery/releases/tag/v0.3.0
+[v0.2.1]: https://github.com/autentisitet/latex-report-delivery/releases/tag/v0.2.1
+[v0.2.0]: https://github.com/autentisitet/latex-report-delivery/releases/tag/v0.2.0
+[v0.1.0]: https://github.com/autentisitet/latex-report-delivery/releases/tag/v0.1.0

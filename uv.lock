@@ -265,7 +265,7 @@ wheels = [
 ]
 
 [[package]]
-name = "latex-delivery-system"
+name = "latex-report-delivery"
 version = "1.2.0"
 source = { virtual = "." }
 dependencies = [

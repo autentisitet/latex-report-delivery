@@ -139,7 +139,7 @@ description: 面向普通工科毕业设计、课程设计和工程作品的开�
 
 ## 交付（仓库内）
 
-本 skill 为 repo-scoped：只在 latex-delivery-system 仓库内使用，依赖仓库根目录的 `scripts/` 与 `template/`。
+本 skill 为 repo-scoped：只在 latex-report-delivery 仓库内使用，依赖仓库根目录的 `scripts/` 与 `template/`。
 
 - 报告类：`template/lab-report-template/main.tex`
 - 答辩 slides：`template/paper-slides-template/main.tex`

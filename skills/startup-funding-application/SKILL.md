@@ -185,7 +185,7 @@ description: 面向创业融资、创新创业竞赛、创业基金和项目路�
 
 ## 交付（仓库内）
 
-本 skill 为 repo-scoped：只在 latex-delivery-system 仓库内使用，依赖仓库根目录的 `scripts/` 与 `template/`。
+本 skill 为 repo-scoped：只在 latex-report-delivery 仓库内使用，依赖仓库根目录的 `scripts/` 与 `template/`。
 
 - 路演/汇报 slides：`template/ppt-template/main.tex`
 - 申报书等长文档：基于 `template/lab-report-template/main.tex` 改造

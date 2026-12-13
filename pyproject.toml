@@ -1,5 +1,5 @@
 [project]
-name = "latex-delivery-system"
+name = "latex-report-delivery"
 version = "1.2.0"
 requires-python = ">=3.12"
 dependencies = [

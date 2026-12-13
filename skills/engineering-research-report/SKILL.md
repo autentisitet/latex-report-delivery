@@ -163,7 +163,7 @@ description: 面向工科科研问题、实验研究、算法或系统方法论�
 
 ## 交付（仓库内）
 
-本 skill 为 repo-scoped：只在 latex-delivery-system 仓库内使用，依赖仓库根目录的 `scripts/` 与 `template/`。
+本 skill 为 repo-scoped：只在 latex-report-delivery 仓库内使用，依赖仓库根目录的 `scripts/` 与 `template/`。
 
 - 学术 slides：`template/paper-slides-template/main.tex`
 - 论文正文：优先复用仓库内模板与本地 `.sty`，没有完全匹配的模板时基于现有模板改造

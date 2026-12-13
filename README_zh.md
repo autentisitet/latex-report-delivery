@@ -1,12 +1,12 @@
-# latex-delivery-system
+# latex-report-delivery
 
 [English](README.md) | [简体中文](README_zh.md)
 
-[![CI/CD 状态](https://github.com/autentisitet/latex-delivery-system/actions/workflows/ltx-ci.yml/badge.svg?branch=main)](https://github.com/autentisitet/latex-delivery-system/actions/workflows/ltx-ci.yml)
+[![CI/CD 状态](https://github.com/autentisitet/latex-report-delivery/actions/workflows/ltx-ci.yml/badge.svg?branch=main)](https://github.com/autentisitet/latex-report-delivery/actions/workflows/ltx-ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20Debian%2FUbuntu%20%7C%20Podman-blue)](https://github.com/autentisitet/latex-delivery-system)
+[![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20Debian%2FUbuntu%20%7C%20Podman-blue)](https://github.com/autentisitet/latex-report-delivery)
 [![LaTeX](https://img.shields.io/badge/LaTeX-XeLaTeX-green)](https://tug.org/xetex/)
-[![Version](https://img.shields.io/badge/version-1.2.0-blue.svg)](https://github.com/autentisitet/latex-delivery-system)
+[![Version](https://img.shields.io/badge/version-1.2.0-blue.svg)](https://github.com/autentisitet/latex-report-delivery)
 
 **可复现的跨平台 LaTeX PDF 交付，附报告写作 skills 与路由评测。**
 
@@ -61,8 +61,8 @@ Get-Content .\install-scoop.ps1
 然后安装 LaTeX 环境：
 
 ```powershell
-git clone https://github.com/autentisitet/latex-delivery-system.git
-cd latex-delivery-system
+git clone https://github.com/autentisitet/latex-report-delivery.git
+cd latex-report-delivery
 .\installer.ps1
 ```
 
@@ -75,8 +75,8 @@ cd latex-delivery-system
 ### Debian / Ubuntu / WSL
 
 ```bash
-git clone https://github.com/autentisitet/latex-delivery-system.git
-cd latex-delivery-system
+git clone https://github.com/autentisitet/latex-report-delivery.git
+cd latex-report-delivery
 chmod +x installer.sh ltx-build.sh
 ./installer.sh
 ```
@@ -131,15 +131,15 @@ podman image rm <image-id>
 Linux、macOS 或 WSL：
 
 ```bash
-podman build -t latex-delivery-system:apt -f Containerfile .
-podman run --rm -it --mount type=bind,source="$PWD/template",target=/workspace/template --workdir /workspace latex-delivery-system:apt bash -lc "bash ./ltx-build.sh template/lab-report-template/main.tex --clean"
+podman build -t latex-report-delivery:apt -f Containerfile .
+podman run --rm -it --mount type=bind,source="$PWD/template",target=/workspace/template --workdir /workspace latex-report-delivery:apt bash -lc "bash ./ltx-build.sh template/lab-report-template/main.tex --clean"
 ```
 
 Windows PowerShell：
 
 ```powershell
-podman build -t latex-delivery-system:apt -f Containerfile .
-podman run --rm -it --mount type=bind,source="$($PWD.Path)\template",target=/workspace/template --workdir /workspace latex-delivery-system:apt bash -lc "bash ./ltx-build.sh template/lab-report-template/main.tex --clean"
+podman build -t latex-report-delivery:apt -f Containerfile .
+podman run --rm -it --mount type=bind,source="$($PWD.Path)\template",target=/workspace/template --workdir /workspace latex-report-delivery:apt bash -lc "bash ./ltx-build.sh template/lab-report-template/main.tex --clean"
 ```
 
 ### 清理容器、镜像和构建缓存
@@ -159,7 +159,7 @@ podman rm -f <container-name-or-id>
 删除这个项目的独立镜像：
 
 ```bash
-podman image rm latex-delivery-system:apt
+podman image rm latex-report-delivery:apt
 ```
 
 查看构建缓存占用：
@@ -449,4 +449,4 @@ git clean -fdX
 - 版本：1.2.0
 - 许可证：[MIT](LICENSE)
 
-[返回顶部](#latex-delivery-system) · [English README](README.md)
+[返回顶部](#latex-report-delivery) · [English README](README.md)

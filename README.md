@@ -1,13 +1,13 @@
-# latex-delivery-system
+# latex-report-delivery
 
 [English](README.md) | [简体中文](README_zh.md)
 
-[![CI/CD Status](https://github.com/autentisitet/latex-delivery-system/actions/workflows/ltx-ci.yml/badge.svg?branch=main)](https://github.com/autentisitet/latex-delivery-system/actions/workflows/ltx-ci.yml)
-[![GitHub release](https://img.shields.io/github/v/release/autentisitet/latex-delivery-system?include_prereleases)](https://github.com/autentisitet/latex-delivery-system/releases)
+[![CI/CD Status](https://github.com/autentisitet/latex-report-delivery/actions/workflows/ltx-ci.yml/badge.svg?branch=main)](https://github.com/autentisitet/latex-report-delivery/actions/workflows/ltx-ci.yml)
+[![GitHub release](https://img.shields.io/github/v/release/autentisitet/latex-report-delivery?include_prereleases)](https://github.com/autentisitet/latex-report-delivery/releases)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20Debian%2FUbuntu%20%7C%20Podman-blue)](https://github.com/autentisitet/latex-delivery-system)
+[![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20Debian%2FUbuntu%20%7C%20Podman-blue)](https://github.com/autentisitet/latex-report-delivery)
 [![LaTeX](https://img.shields.io/badge/LaTeX-XeLaTeX-green)](https://tug.org/xetex/)
-[![Version](https://img.shields.io/badge/version-1.2.0-blue.svg)](https://github.com/autentisitet/latex-delivery-system)
+[![Version](https://img.shields.io/badge/version-1.2.0-blue.svg)](https://github.com/autentisitet/latex-report-delivery)
 
 **Reproducible cross-platform LaTeX PDF delivery, with report-writing skills and routing evals.**
 
@@ -58,7 +58,7 @@ Suitable for rapid environment setup without local repository persistence.
 
 ```Powershell
 # Download the pinned revision, then inspect it before execution.
-Invoke-WebRequest https://raw.githubusercontent.com/autentisitet/latex-delivery-system/b400837586bdce4edbead3a37d414f98663f31cd/installer.ps1 -OutFile installer.ps1
+Invoke-WebRequest https://raw.githubusercontent.com/autentisitet/latex-report-delivery/main/installer.ps1 -OutFile installer.ps1
 Get-Content .\installer.ps1
 .\installer.ps1
 
@@ -71,7 +71,7 @@ Get-Content .\installer.ps1
 ```Bash
 # Download the pinned revision, then inspect it before execution.
 curl --fail --location --output installer.sh \
-  https://raw.githubusercontent.com/autentisitet/latex-delivery-system/b400837586bdce4edbead3a37d414f98663f31cd/installer.sh
+  https://raw.githubusercontent.com/autentisitet/latex-report-delivery/main/installer.sh
 less installer.sh
 bash installer.sh
 
@@ -93,16 +93,16 @@ Recommended for full access to internal build engines and template structures.
 * Windows (PowerShell):
 
 ```powershell
-git clone https://github.com/autentisitet/latex-delivery-system.git
-cd latex-delivery-system
+git clone https://github.com/autentisitet/latex-report-delivery.git
+cd latex-report-delivery
 powershell -ExecutionPolicy Bypass -File .\installer.ps1
 ```
 
 * Debian / Ubuntu / WSL (Bash):
 
 ```Bash
-git clone https://github.com/autentisitet/latex-delivery-system.git
-cd latex-delivery-system
+git clone https://github.com/autentisitet/latex-report-delivery.git
+cd latex-report-delivery
 chmod +x installer.sh
 ./installer.sh
 ```
@@ -143,15 +143,15 @@ podman image rm <image-id>
 Standalone run on Linux, macOS, or WSL:
 
 ```bash
-podman build -t latex-delivery-system:apt -f Containerfile .
-podman run --rm -it --mount type=bind,source="$PWD/template",target=/workspace/template --workdir /workspace latex-delivery-system:apt bash -lc "bash ./ltx-build.sh template/lab-report-template/main.tex --clean"
+podman build -t latex-report-delivery:apt -f Containerfile .
+podman run --rm -it --mount type=bind,source="$PWD/template",target=/workspace/template --workdir /workspace latex-report-delivery:apt bash -lc "bash ./ltx-build.sh template/lab-report-template/main.tex --clean"
 ```
 
 Windows PowerShell:
 
 ```powershell
-podman build -t latex-delivery-system:apt -f Containerfile .
-podman run --rm -it --mount type=bind,source="$($PWD.Path)\template",target=/workspace/template --workdir /workspace latex-delivery-system:apt bash -lc "bash ./ltx-build.sh template/lab-report-template/main.tex --clean"
+podman build -t latex-report-delivery:apt -f Containerfile .
+podman run --rm -it --mount type=bind,source="$($PWD.Path)\template",target=/workspace/template --workdir /workspace latex-report-delivery:apt bash -lc "bash ./ltx-build.sh template/lab-report-template/main.tex --clean"
 ```
 
 Remove a standalone container or image:
@@ -159,7 +159,7 @@ Remove a standalone container or image:
 ```bash
 podman ps -a
 podman rm -f <container-name-or-id>
-podman image rm latex-delivery-system:apt
+podman image rm latex-report-delivery:apt
 ```
 
 Inspect and clean unused build cache:
@@ -177,14 +177,14 @@ The build engine provides a standardized interface for both PowerShell and Bash.
 * Windows
 
 ```powershell
-cd latex-delivery-system
+cd latex-report-delivery
 powershell -ExecutionPolicy Bypass -File .\ltx-build.ps1 -Template ".\template\lab-report-template\main.tex" -Clean
 ```
 
 * Debian / Ubuntu / WSL
 
 ```bash
-cd latex-delivery-system
+cd latex-report-delivery
 chmod +x ltx-build.sh
 ./ltx-build.sh "./template/lab-report-template/main.tex" --clean
 ```
