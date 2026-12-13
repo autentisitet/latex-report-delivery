@@ -6,7 +6,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20Debian%2FUbuntu%20%7C%20Podman-blue)](https://github.com/autentisitet/latex-delivery-system)
 [![LaTeX](https://img.shields.io/badge/LaTeX-XeLaTeX-green)](https://tug.org/xetex/)
-[![Version](https://img.shields.io/badge/version-1.1.0-blue.svg)](https://github.com/autentisitet/latex-delivery-system)
+[![Version](https://img.shields.io/badge/version-1.2.0-blue.svg)](https://github.com/autentisitet/latex-delivery-system)
 
 **面向可复现跨平台 PDF 生产的私有 LaTeX 交付系统。**
 
@@ -342,7 +342,7 @@ git clean -fdX
 - 主要编译器：XeLaTeX
 - Windows 发行版：MiKTeX
 - Debian/Ubuntu/Podman 发行版：TeX Live
-- 版本：1.1.0
+- 版本：1.2.0
 - 许可证：[MIT](LICENSE)
 
 [返回顶部](#latex-delivery-system) · [English README](README.md)
