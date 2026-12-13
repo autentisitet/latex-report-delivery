@@ -9,9 +9,9 @@
 [![LaTeX](https://img.shields.io/badge/LaTeX-XeLaTeX-green)](https://tug.org/xetex/)
 [![Version](https://img.shields.io/badge/version-1.2.0-blue.svg)](https://github.com/autentisitet/latex-delivery-system)
 
-**A private LaTeX delivery system for reproducible cross-platform PDF production.**
+**Reproducible cross-platform LaTeX PDF delivery, with report-writing skills and routing evals.**
 
-The system combines Windows MiKTeX and Debian/Ubuntu TeX Live setup, task-scoped dependency auditing, differentiated report-writing skills, Podman-based CI, and deterministic XeLaTeX builds. It uses MiKTeX's dynamic JIT (Just-in-Time) package management for storage-constrained Windows environments and a pinned TeX Live container toolchain for consistent local and CI delivery.
+The system combines Windows MiKTeX and Debian/Ubuntu TeX Live setup, task-scoped dependency auditing, differentiated report-writing skills, Podman-based CI, and deterministic XeLaTeX builds. It also ships a fixed 60/40 routing eval dataset and a model-backed activation harness for the three report skills.
 
 ---
 

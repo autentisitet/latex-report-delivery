@@ -8,9 +8,9 @@
 [![LaTeX](https://img.shields.io/badge/LaTeX-XeLaTeX-green)](https://tug.org/xetex/)
 [![Version](https://img.shields.io/badge/version-1.2.0-blue.svg)](https://github.com/autentisitet/latex-delivery-system)
 
-**面向可复现跨平台 PDF 生产的私有 LaTeX 交付系统。**
+**可复现的跨平台 LaTeX PDF 交付，附报告写作 skills 与路由评测。**
 
-系统集成 Windows MiKTeX 与 Debian/Ubuntu TeX Live 环境部署、任务级依赖审计、差异化报告写作 Skills、基于 Podman 的 CI，以及确定性的 XeLaTeX 构建。Windows 使用 MiKTeX 的按需包管理，Bash、Podman 与 CI 则使用统一的 TeX Live 容器工具链。
+系统集成 Windows MiKTeX 与 Debian/Ubuntu TeX Live 环境部署、任务级依赖审计、差异化报告写作 Skills、基于 Podman 的 CI，以及确定性的 XeLaTeX 构建。仓库还附带固定 60/40 的路由评测数据集与面向三个报告 skills 的模型激活评测工具。
 
 ## 目录
 
