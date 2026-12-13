@@ -7,8 +7,6 @@ on:
   workflow_dispatch:
 
 env:
-  CI: true
-  CONTINUOUS_INTEGRATION: true
   PODMAN_CACHE_GENERATION: 2026-12
   WINDOWS_CACHE_GENERATION: 2026-12
 
@@ -31,6 +29,14 @@ jobs:
         with:
           persist-credentials: false
 
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v7
+
       - name: Test skill routing fixtures and SDL behavior
         run: |
           python3 -m py_compile \
@@ -38,6 +44,12 @@ jobs:
             scripts/test_ltx_deps.py \
             scripts/test_ltx_deps_cli.py \
             scripts/test_ltx_deps_integration.py \
+            scripts/validate_skills.py \
+            scripts/validate_skill_evals.py \
+            scripts/evals/check_skill_discovery.py \
+            scripts/evals/run_activation_evals.py \
+            scripts/evals/summarize_evals.py \
+            scripts/evals/plot_evals.py \
             scripts/test_skill_evals.py
           python3 -m unittest -v \
             scripts.test_ltx_deps \
@@ -46,9 +58,8 @@ jobs:
 
       - name: Validate skill packages and eval fixtures
         run: |
-          python3 -m pip install --quiet pyyaml
-          python3 scripts/validate_skills.py
-          python3 scripts/validate_skill_evals.py
+          uv run --frozen python3 scripts/validate_skills.py
+          uv run --frozen python3 scripts/validate_skill_evals.py
 
   build-apt-container:
     if: github.actor != 'github-actions[bot]'
@@ -169,7 +180,7 @@ jobs:
             template/ppt-template/main.pdf
           if-no-files-found: error
 
-  build-windows:
+   build-windows:
     if: github.actor != 'github-actions[bot]'
     runs-on: windows-latest
     timeout-minutes: 45
@@ -335,3 +346,4 @@ jobs:
               if ($LASTEXITCODE -ne 0) { throw "Windows build failed: $template" }
               Write-Host '::endgroup::'
           }
+ 

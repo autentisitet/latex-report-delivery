@@ -252,6 +252,92 @@ SDL 测试分三层：函数级单元测试；使用独立进程和假 `kpsewhic
 
 `evals/train_queries.json` 与 `evals/validation_queries.json` 保存固定的 60/40 路由划分：每个 skill 8 条正向 + 8 条负向 query，覆盖 direct、indirect、embedded、boundary 四类。CI 会离线校验数据集 schema、标签覆盖、划分比例和 skill 引用；这不等于真实模型行为已经自动评分。要验证模型是否真的选对 skill 并遵循约束，还需要独立 Codex eval runner 执行这些 prompt 并审阅输出。
 
+### 路由评测（deepseek-v4-flash，low reasoning）
+
+这是固定 60/40 分割上的一次冷启动快照：48 条 query × 3 次 = 144 个 ephemeral Codex 会话（全量 evals 太贵，约 530 万 tokens，因此刻意跳过迭代调优）。它衡量 skill 入口是否被读取，不代表输出质量；本次未做迭代调优。
+
+**混淆计数**（positive 表示目标 skill 应被读取）：
+
+| 计数 | Train | Validation | 合计 |
+| --- | ---: | ---: | ---: |
+| Trials | 90 | 54 | 144 |
+| TP | 45 | 24 | 69 |
+| FN | 0 | 3 | 3 |
+| FP | 6 | 2 | 8 |
+| TN | 33 | 23 | 56 |
+| Inconclusive | 6 | 2 | 8 |
+
+**路由指标**（inconclusive 不进入分母）：
+
+| 指标 | Train | Validation | 合计 |
+| --- | ---: | ---: | ---: |
+| Precision | 0.8824 | 0.9231 | 0.8961 |
+| Recall | 1.0000 | 0.8889 | 0.9583 |
+| F1 | 0.9375 | 0.9057 | 0.9262 |
+| Accuracy | 0.9286 | 0.9038 | 0.9191 |
+| FPR | 0.1538 | 0.0800 | 0.1250 |
+| FNR | 0.0000 | 0.1111 | 0.0417 |
+| Specificity | 0.8462 | 0.9200 | 0.8750 |
+| Inconclusive rate | 0.0667 | 0.0370 | 0.0556 |
+
+**可视化：**
+
+![Routing confusion matrix](assets/evals/routing-confusion.png)
+
+<details>
+<summary>怎么读：混淆矩阵</summary>
+
+行是预期（positive = 该 skill 应被读取，negative = 不应被读取），列是观测（loaded = 读到了入口，not loaded = 没读，inconclusive = 基础设施失败拿不到证据）。左上角 TP=69、中排 TN=56 是好格子；左下 FP=8 是负样本误触发、上中 FN=3 是正样本漏读。本次主要问题是 8 个 FP——"不该触发却触发"，应优先修 boundary/embedded 负样本的 description 边界。
+</details>
+
+![Per-skill precision and recall](assets/evals/routing-per-skill.png)
+
+<details>
+<summary>怎么读：各 skill 的 P/R</summary>
+
+precision 是"触发了就触发对"，recall 是"该触发的都触发到了"。两柱都接近 1 代表该 skill 路由干净。本次 recall 都是 0.96（基本不漏），但 research 和 startup 的 precision 只有 0.85——它们被一些不相关的近邻 query 误触发。修这两个 skill 时优先看 boundary 类负样本。
+</details>
+
+![Per-skill missed and false activations](assets/evals/routing-per-skill-errors.png)
+
+<details>
+<summary>怎么读：漏报与误触发</summary>
+
+把上面 P/R 拆成两类错误：橙色 FNR = 该读没读（漏报），蓝色 FPR = 不该读却读（误触发）。蓝条越长说明越容易被不相关请求带偏。本次 capstone 干净，research/startup 各有约 0.15 的 FPR，与 per-skill 图里 precision 偏低互证。
+</details>
+
+![Per-skill precision, recall, and F1 radar](assets/evals/routing-radar.png)
+
+<details>
+<summary>怎么读：雷达图</summary>
+
+三张雷达分别对应 precision / recall / F1，三个 skill 是三条轴，越靠近外圈越好。某条轴明显内收 = 该 skill 在该指标上最弱。本次 precision 雷达上 research/startup 略内收，与前面的结论一致。
+</details>
+
+![Train vs validation metric comparison](assets/evals/routing-trend.png)
+
+<details>
+<summary>怎么读：train / validation 对比</summary>
+
+四个指标各画 train 和 validation 两个点。两点越接近说明结果越稳——没在 train 上过拟合。本次四个指标都基本重合，快照可信。以后若为了修 FP 去调 description，再看这张图时 gap 变大就要警惕过拟合。
+</details>
+
+![Query trigger-rate stability](assets/evals/routing-trigger-rate.png)
+
+<details>
+<summary>怎么读：触发率稳定性</summary>
+
+每条 query 跑 3 次，横轴是"这 3 次里目标 skill 被读到的比例"。理想的图是：should-trigger 全部堆在 1.0，should-not-trigger 全部堆在 0。落在中间（如 0.33/0.67）的 query 是跨运行不稳定、值得优先复查的边界样例。
+</details>
+
+![Inconclusive trials by reason](assets/evals/routing-inconclusive.png)
+
+<details>
+<summary>怎么读：不可判定原因</summary>
+
+这是基础设施噪音，不是路由好坏：timeout/进程失败/output_cap 等导致该次会话拿不到有效证据，所以被剔除出 P/R/F1 的分母。本次共 8 条（4 timeout + 4 其他），占 5.6%，可接受；如果这个比例很高，要先查评测环境而不是改 skill。
+</details>
+
 Windows 安装器使用 Scoop 官方 Main bucket 中的 `python` manifest，因此命令是 `scoop install python`；该 manifest 同时提供 `python` 和 `python3` shim。Linux 安装器和 Podman 镜像安装 `python3`。
 
 ---

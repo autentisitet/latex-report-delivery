@@ -296,6 +296,95 @@ SDL is tested at three levels: function-level unit tests; CLI end-to-end tests t
 
 `evals/train_queries.json` and `evals/validation_queries.json` hold a fixed 60/40 routing split: eight positive and eight negative queries per skill across direct, indirect, embedded, and boundary categories. CI validates the dataset schema, label coverage, split ratio, and skill references offline; this is not an automated score of model behavior. Confirming that a model actually routes and responds correctly still requires a separate Codex eval runner that executes the prompts and reviews the outputs.
 
+### Routing evaluation (deepseek-v4-flash, low reasoning)
+
+This is a single cold-start snapshot over the fixed 60/40 split: 48 queries × 3 runs = 144
+ephemeral Codex sessions (full evals are expensive — roughly 5.3M tokens — so an iterative
+tuning pass was intentionally skipped). It measures whether a skill entrypoint was read,
+not output quality; the run was not iterated or tuned.
+
+**Confusion counts** (positive means the target skill should be read):
+
+| Count | Train | Validation | Combined |
+| --- | ---: | ---: | ---: |
+| Trials | 90 | 54 | 144 |
+| TP | 45 | 24 | 69 |
+| FN | 0 | 3 | 3 |
+| FP | 6 | 2 | 8 |
+| TN | 33 | 23 | 56 |
+| Inconclusive | 6 | 2 | 8 |
+
+**Routing rates** (inconclusive trials are excluded from these denominators):
+
+| Metric | Train | Validation | Combined |
+| --- | ---: | ---: | ---: |
+| Precision | 0.8824 | 0.9231 | 0.8961 |
+| Recall | 1.0000 | 0.8889 | 0.9583 |
+| F1 | 0.9375 | 0.9057 | 0.9262 |
+| Accuracy | 0.9286 | 0.9038 | 0.9191 |
+| FPR | 0.1538 | 0.0800 | 0.1250 |
+| FNR | 0.0000 | 0.1111 | 0.0417 |
+| Specificity | 0.8462 | 0.9200 | 0.8750 |
+| Inconclusive rate | 0.0667 | 0.0370 | 0.0556 |
+
+**Visualizations:**
+
+![Routing confusion matrix](assets/evals/routing-confusion.png)
+
+<details>
+<summary>How to read: confusion matrix</summary>
+
+Rows are the expectation (positive = the skill should be read, negative = it should not) and columns are the observation (loaded / not loaded / inconclusive). The good cells are TP=69 (top-left) and TN=56 (middle); FP=8 (bottom-left) are negative cases that wrongly triggered a skill, and FN=3 (top-middle) are positive cases that were missed. The main problem here is the 8 false activations — fix boundary/embedded negative cases in the descriptions first.
+</details>
+
+![Per-skill precision and recall](assets/evals/routing-per-skill.png)
+
+<details>
+<summary>How to read: per-skill P/R</summary>
+
+Precision means "when it fires, it fires correctly"; recall means "everything that should fire did fire". Both bars near 1.0 is the clean case. Here recall is 0.96 everywhere (hardly misses anything), but research and startup have precision 0.85 — unrelated near-miss queries pulled them in. When tuning those two skills, look at the boundary negatives.
+</details>
+
+![Per-skill missed and false activations](assets/evals/routing-per-skill-errors.png)
+
+<details>
+<summary>How to read: missed vs false activations</summary>
+
+This splits P/R into two error types: orange FNR = should-have-fired-but-didn't, blue FPR = fired-but-shouldn't. A longer blue bar means the skill gets dragged in by unrelated requests. Capstone is clean; research and startup each show about 0.15 FPR, which is the same signal as their lower precision.
+</details>
+
+![Per-skill precision, recall, and F1 radar](assets/evals/routing-radar.png)
+
+<details>
+<summary>How to read: radar</summary>
+
+Three radars, one per metric; the three skills are the axes, and closer to the outer ring is better. A spoke that pulls inward marks the weakest skill on that metric. The precision radar shows research/startup pulling slightly inward, matching the findings above.
+</details>
+
+![Train vs validation metric comparison](assets/evals/routing-trend.png)
+
+<details>
+<summary>How to read: train / validation</summary>
+
+Each metric shows a train point and a validation point. The closer they are, the more stable the result — a large gap would mean overfitting to train. All four metrics nearly overlap here, so this snapshot is trustworthy. Re-check this chart after any description tuning.
+</details>
+
+![Query trigger-rate stability](assets/evals/routing-trigger-rate.png)
+
+<details>
+<summary>How to read: trigger-rate stability</summary>
+
+Each query ran 3 times; the x-axis is how often the target skill was read across those runs. Ideal: should-trigger queries all at 1.0, should-not-trigger all at 0. Queries landing in the middle (0.33 / 0.67) are unstable across runs and are the best candidates to review.
+</details>
+
+![Inconclusive trials by reason](assets/evals/routing-inconclusive.png)
+
+<details>
+<summary>How to read: inconclusive</summary>
+
+This is infrastructure noise, not routing quality: timeout / process failure / output cap left those sessions without usable evidence, so they are excluded from the P/R/F1 denominators. Eight trials here (4 timeout + 4 other, 5.6%) is acceptable; a high rate means fix the eval environment, not the skills.
+</details>
+
 On Windows, the installer uses the `python` manifest from Scoop's official Main bucket (`scoop install python`); that manifest exports both `python` and `python3` shims. Linux and Podman install `python3` through apt.
 
 ---

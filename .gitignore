@@ -71,3 +71,6 @@ __pycache__/
 
 # --- Personal scratch notes (do not publish) ---
 1.md
+
+# --- Model-run eval artifacts (large, machine-specific) ---
+/evals/results/
