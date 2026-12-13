@@ -197,14 +197,16 @@ Overleaf (browser and desktop clients) is convenient for quick collaboration, bu
 
 | Dimension | This repo | Overleaf |
 | --- | --- | --- |
-| Compile environment | Local MiKTeX / TeX Live, mirrored by the same Podman image in CI | Platform-managed TeX Live; package set and versions are outside your control |
-| Offline use | Full offline compile | Browser/desktop clients depend on the platform for sync and compile |
-| Reproducibility | Same apt package list locally and in CI; deterministic XeLaTeX builds | The same project can compile differently as the platform updates |
-| Dependency audit | SDL records and re-verifies packages per task | Opaque; whatever the platform has installed |
-| Quotas | No compile-timeout or project-count limits | Platform limits apply |
-| Git/CI | Native git, PR checks, PDF artifacts | Git sync is a platform feature with its own constraints |
+| Compile environment | Local MiKTeX / TeX Live; CI reuses the same Podman image | Managed TeX Live; package/version availability is largely platform-controlled |
+| Offline use | Local compile path works without the platform | Browser/desktop clients rely on the platform for sync and compile |
+| Reproducibility | Same apt package list locally and in CI | Compile output can vary with the platform's TeX Live version |
+| Dependency audit | SDL records and re-verifies packages per task | Package resolution is less transparent to the user |
+| Quotas | Local builds have no platform compile timeout or project cap | Platform limits depend on the plan |
+| Git/CI | Native git, PR checks, PDF artifacts | Git integration varies by plan |
 
-The repo is not a drop-in replacement for Overleaf's real-time multi-user editing; it wins on reproducibility, offline work, and auditability.
+This is a high-level comparison for choosing a workflow; exact Overleaf features depend on the
+plan. The repo is not a drop-in replacement for Overleaf's real-time multi-user editing, and it
+is strongest where reproducibility, offline work, and auditability matter.
 
 ---
 
