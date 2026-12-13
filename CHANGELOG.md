@@ -6,6 +6,10 @@ on May 13-14, 2026; later versions are dated on their release commits.
 
 ## [Unreleased]
 
+No changes yet.
+
+## [v1.3.0] - 2026-12-13
+
 ### Added
 
 - Added a fixed 60/40 train/validation routing eval dataset (8 positive + 8 negative queries per
@@ -106,7 +110,8 @@ on May 13-14, 2026; later versions are dated on their release commits.
 
 - Initial release of the ltx-engine automation suite.
 
-[Unreleased]: https://github.com/autentisitet/latex-report-delivery/compare/v1.2.0...main
+[Unreleased]: https://github.com/autentisitet/latex-report-delivery/compare/v1.3.0...main
+[v1.3.0]: https://github.com/autentisitet/latex-report-delivery/releases/tag/v1.3.0
 [v1.2.0]: https://github.com/autentisitet/latex-report-delivery/releases/tag/v1.2.0
 [v1.1.0]: https://github.com/autentisitet/latex-report-delivery/releases/tag/v1.1.0
 [v1.0.2]: https://github.com/autentisitet/latex-report-delivery/releases/tag/v1.0.2

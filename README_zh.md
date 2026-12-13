@@ -6,7 +6,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20Debian%2FUbuntu%20%7C%20Podman-blue)](https://github.com/autentisitet/latex-report-delivery)
 [![LaTeX](https://img.shields.io/badge/LaTeX-XeLaTeX-green)](https://tug.org/xetex/)
-[![Version](https://img.shields.io/badge/version-1.2.0-blue.svg)](https://github.com/autentisitet/latex-report-delivery)
+[![Version](https://img.shields.io/badge/version-1.3.0-blue.svg)](https://github.com/autentisitet/latex-report-delivery)
 
 **可复现的跨平台 LaTeX PDF 交付，附报告写作 skills 与路由评测。**
 
@@ -424,7 +424,7 @@ git clean -fdX
 - 主要编译器：XeLaTeX
 - Windows 发行版：MiKTeX
 - Debian/Ubuntu/Podman 发行版：TeX Live
-- 版本：1.2.0
+- 版本：1.3.0
 - 许可证：[MIT](LICENSE)
 
 [返回顶部](#latex-report-delivery) · [English README](README.md)

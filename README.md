@@ -7,7 +7,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20Debian%2FUbuntu%20%7C%20Podman-blue)](https://github.com/autentisitet/latex-report-delivery)
 [![LaTeX](https://img.shields.io/badge/LaTeX-XeLaTeX-green)](https://tug.org/xetex/)
-[![Version](https://img.shields.io/badge/version-1.2.0-blue.svg)](https://github.com/autentisitet/latex-report-delivery)
+[![Version](https://img.shields.io/badge/version-1.3.0-blue.svg)](https://github.com/autentisitet/latex-report-delivery)
 
 **Reproducible cross-platform LaTeX PDF delivery, with report-writing skills and routing evals.**
 
@@ -473,5 +473,5 @@ The Podman image cache is Linux-specific. The current Windows job uses a separat
 * **Author**: [@autentisitet](https://github.com/autentisitet)
 * **Compiler**: XeLaTeX (Primary Engine)
 * **Distribution**: MiKTeX (Windows) / TeX Live (Debian, Ubuntu, WSL and Podman)
-* **Version**: 1.2.0
+* **Version**: 1.3.0
 * **License**: [MIT](LICENSE)
