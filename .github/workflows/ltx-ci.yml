@@ -45,6 +45,11 @@ jobs:
             scripts.test_ltx_deps_cli \
             scripts.test_skill_evals
 
+      - name: Validate skill packages
+        run: |
+          python3 -m pip install --quiet pyyaml
+          python3 scripts/validate_skills.py
+
   build-apt-container:
     if: github.actor != 'github-actions[bot]'
     runs-on: ubuntu-latest
@@ -330,51 +335,3 @@ jobs:
               if ($LASTEXITCODE -ne 0) { throw "Windows build failed: $template" }
               Write-Host '::endgroup::'
           }
-
-  commit-generated-pdfs:
-    needs: [test-skill-tools, build-apt-container, build-windows]
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.actor != 'github-actions[bot]'
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    permissions:
-      actions: read
-      contents: read
-    steps:
-      - name: Create short-lived PDF bot token
-        id: pdf-bot-token
-        uses: actions/create-github-app-token@fee1f7d63c2ff003460e3d139729b119787bc349 # v2.2.2
-        with:
-          app-id: ${{ vars.PDF_BOT_APP_ID }}
-          private-key: ${{ secrets.PDF_BOT_PRIVATE_KEY }}
-          owner: ${{ github.repository_owner }}
-          repositories: ${{ github.event.repository.name }}
-
-      - name: Checkout main for PDF update
-        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
-        with:
-          ref: main
-          token: ${{ steps.pdf-bot-token.outputs.token }}
-
-      - name: Download generated PDFs
-        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
-        with:
-          name: pdf-assets-apt-podman
-          path: .
-
-      - name: Commit generated PDFs to main
-        run: |
-          bot_name="${{ steps.pdf-bot-token.outputs.app-slug }}[bot]"
-          git config user.name "$bot_name"
-          git config user.email "$bot_name@users.noreply.github.com"
-          git add -- \
-            template/lab-report-template/main.pdf \
-            template/paper-slides-template/main.pdf \
-            template/ppt-template/main.pdf
-
-          if git diff --cached --quiet; then
-            echo "Generated PDFs are already up to date."
-            exit 0
-          fi
-
-          git commit -m "docs(pdf): update compiled templates [skip ci]"
-          git push origin HEAD:main

@@ -56,9 +56,8 @@ __pycache__/
 **/*.run.xml
 **/*.xdv
 
-# --- Final artifacts (optional) ---
-# Uncomment the line below if you want to keep PDFs in Git
-# **/*.pdf
+# --- Final artifacts (PDFs are generated outputs; keep them out of Git) ---
+**/*.pdf
 
 # --- OS and IDE related ---
 **/.DS_Store
@@ -69,3 +68,6 @@ __pycache__/
 # --- Local Skill Dependency Ledger (machine- and task-specific audit state) ---
 /.ltx-deps.json
 /.ltx-deps.json.lock
+
+# --- Personal scratch notes (do not publish) ---
+/1.md

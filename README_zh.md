@@ -291,7 +291,7 @@ git diff --cached --check
 5. 两个平台分别编译三个模板，任意一边失败都会使 CI 失败。
 6. Windows PDF 只用于临时验证，runner 结束后丢弃。
 7. 仅上传 Podman 生成的 `pdf-assets-apt-podman` PDF 构建产物。
-8. SDL 工具测试和两个平台都通过后，对 `main` 的 push 构建，将 Podman 生成的 PDF 由专用 `latex-devenv-pdf-bot` GitHub App 自动提交回仓库；PR 和手动运行不会写入仓库。
+8. 仅上传 Podman 生成的 `pdf-assets-apt-podman` PDF 构建产物；CI 不把生成的 PDF 提交回仓库，也不需要任何带写权限的自动化身份。
 
 这样本地 Podman 与 CI 使用完全相同的 apt 包列表，不依赖 runner 预装的 LaTeX 环境。
 
@@ -304,20 +304,10 @@ CI 的运行约束：
 - apt 使用无交互模式；MiKTeX 禁止用户交互并启用宏包自动安装。
 - Windows CI 跳过 SumatraPDF 和所有桌面组件。
 - Linux 模板构建、Windows 安装和 Windows 编译都有独立硬超时。
-- 自动生成的 PDF commit 带有 [skip ci]，不会触发递归构建。
-
-PDF 提交需要两个仓库配置：
-
-- 仓库变量：PDF_BOT_APP_ID
-- Actions secret：PDF_BOT_PRIVATE_KEY
-
-专用 GitHub App 只需要当前仓库的 Contents: Read and write 权限，并应作为唯一允许绕过 main Ruleset 的自动化身份。
 
 安全边界：
 
 - 两个构建 job 只有仓库只读权限，checkout 后不保留 Git 凭据。
-- PDF 提交 job 默认使用只读 GITHUB_TOKEN，只在 checkout 和 push 时生成限定到当前仓库的短期 GitHub App token。
-- PDF 提交 job 不执行仓库中的构建脚本。
 - 官方 GitHub Actions 固定到已核验的完整 commit SHA。
 - PR 可以读取 main 的可信缓存，但不能写入新缓存或推送文件。
 - Windows job 会校验固定的 Scoop 安装器提交；apt、Scoop 和 MiKTeX 分别校验各自的包或元数据。
