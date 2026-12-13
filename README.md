@@ -18,14 +18,11 @@ The system combines Windows MiKTeX and Debian/Ubuntu TeX Live setup, task-scoped
 ## 📑 Table of Contents
 
 * [⚠️ Prerequisite & Notices](#prerequisites)
-* [🔍 Architecture & Design Decisions](#architecture-decisions)
 * [🛠 Quick Start & Deployment](#setup-guide)
 * [🛠 Installer Configuration](#installer-config)
 * [🏗 The Enhanced Build Engine](#build-engine)
 * [📒 Skill Dependency Ledger](#skill-dependency-ledger)
 * [↩️ Line-ending Policy](#line-endings)
-* [🎨 Template Gallery](#templates)
-* [📖 Technical Reference](#technical-reference)
 * [🛠 Maintenance & Troubleshooting](#maintenance)
 * [🚀 CI/CD Integration](#cicd)
 * [📄 Metadata & License](#metadata)
@@ -47,29 +44,6 @@ The system combines Windows MiKTeX and Debian/Ubuntu TeX Live setup, task-scoped
 > The Windows micro-kernel installer utilizes `MiKTeX JIT`. This drastically reduces initial storage footprint (~200MB), but **requires an active internet connection** during the first compilation of any new template to fetch missing `.sty` packages.
 >
 > * **Users in China**: It is highly recommended to use the `-Mirror` flag during installation to route downloads through the TUNA mirror for optimal speed.
-
----
-
-## 🔍 Architecture & Design Decisions <a id="architecture-decisions"></a>
-
-* **Focused Toolchain Orchestration** – Windows CI validates the Scoop/MiKTeX path, while Debian/Ubuntu and the canonical PDF build use the apt-based Podman/TeX Live environment.
-
-* **Deterministic Build Pipeline** – Implements an idempotent atomic state machine. The multi-pass compilation logic guarantees that auxiliary data (`TOC`, `TikZ`, `Cross-references`) is correctly synchronized without manual intervention.
-
-* **Self-Healing Pre-flight Audit** – Instead of failing mid-compilation, the engine performs a static analysis of `\usepackage` declarations, cross-referencing them against the local `kpsewhich` database to preemptively flag and resolve missing assets.
-
-* **Non-Intrusive Mirror Injection** - Implements stateless repository routing. Mirror sources are injected via temporary scoped configurations, accelerating downloads without modifying global system software sources.
-
-* **Standardized Engine Interface** – Standardized on `XeLaTeX` to leverage native UTF-8 handling and system-level font mapping (OpenType/TrueType), eliminating "font-not-found" regressions across different OS environments.
-
-* **Deep Workspace Decoupling** – Implements a strict separation between source logic (`.tex`, `.sty`) and transient metadata (`.aux`, `.log`), enforced via industrial-standard `.gitignore` patterns.
-
-* **Container Parity** – Local Podman and GitHub Actions both build from the same Ubuntu `Containerfile`, so they receive the same apt packages.
-
-* **CI/CD Log Optimization** – Implements smart log grouping (`::group::` / `::endgroup::`) with nested hierarchy support. Critical phases (dependency audit, compilation passes, result validation) are automatically foldable in GitHub Actions, dramatically reducing CI log noise while preserving full debugging capability.
-
-**Decision: Single-Engine Architecture**
-By standardizing exclusively on XeLaTeX, the suite eliminates "font-not-found" regressions across different operating systems while providing out-of-the-box UTF-8 support for CJK templates.
 
 ---
 
@@ -241,6 +215,12 @@ The `installer` script supports the following parameters for environment customi
 
 `ltx-build` is an automated state machine that orchestrates the LaTeX compilation lifecycle.
 
+| Template | Engine | Optimization Focus | Core Component |
+| --- | --- | --- | --- |
+| **Lab Report** | XeLaTeX | Structural Logic | `report-style.sty` (tcolorbox) |
+| **PPT Modern** | XeLaTeX | Vector Graphics | TikZ Overlay Headers |
+| **Paper Slides** | XeLaTeX | Minimalist Layout | Beamer-based White-space Optimization |
+
 **Logic Parameters:**
 
 | Function | PowerShell (Windows) | Bash (Debian/Ubuntu/WSL) | Description |
@@ -295,6 +275,8 @@ The repository ignores `/.ltx-deps.json` and its short-lived lock because they c
 SDL is tested at three levels: function-level unit tests; CLI end-to-end tests that launch a separate process with a controlled fake `kpsewhich`; and real `kpsewhich` integration checks in Linux TeX Live and Windows MiKTeX CI. The CLI tests verify separate records for two tasks sharing one `main.tex` and verify that a changed environment overrides an older successful ledger record.
 
 `evals/train_queries.json` and `evals/validation_queries.json` hold a fixed 60/40 routing split: eight positive and eight negative queries per skill across direct, indirect, embedded, and boundary categories. CI validates the dataset schema, label coverage, split ratio, and skill references offline; this is not an automated score of model behavior. Confirming that a model actually routes and responds correctly still requires a separate Codex eval runner that executes the prompts and reviews the outputs.
+
+On Windows, the installer uses the `python` manifest from Scoop's official Main bucket (`scoop install python`); that manifest exports both `python` and `python3` shims. Linux and Podman install `python3` through apt.
 
 ### Routing evaluation (deepseek-v4-flash, low reasoning)
 
@@ -385,8 +367,6 @@ Each query ran 3 times; the x-axis is how often the target skill was read across
 This is infrastructure noise, not routing quality: timeout / process failure / output cap left those sessions without usable evidence, so they are excluded from the P/R/F1 denominators. Eight trials here (4 timeout + 4 other, 5.6%) is acceptable; a high rate means fix the eval environment, not the skills.
 </details>
 
-On Windows, the installer uses the `python` manifest from Scoop's official Main bucket (`scoop install python`); that manifest exports both `python` and `python3` shims. Linux and Podman install `python3` through apt.
-
 ---
 
 ## ↩️ Line-ending Policy <a id="line-endings"></a>
@@ -410,32 +390,6 @@ git diff --cached --check
 ```
 
 Do not use `-w` or globally disable whitespace checks merely to hide LF/CRLF churn; those approaches can also conceal real changes.
-
----
-
-## 🎨 Template Gallery <a id="templates"></a>
-
-| Template | Engine | Optimization Focus | Core Component |
-| --- | --- | --- | --- |
-| **Lab Report** | XeLaTeX | Structural Logic | `report-style.sty` (tcolorbox) |
-| **PPT Modern** | XeLaTeX | Vector Graphics | TikZ Overlay Headers |
-| **Paper Slides** | XeLaTeX | Minimalist Layout | Beamer-based White-space Optimization |
-
----
-
-## 📖 Technical Reference: LaTeX Compilers <a id="technical-reference"></a>
-
-This suite prioritizes **XeLaTeX** for modern Unicode (UTF-8) handling and system-level font mapping.
-
-| **Compiler** | **Logical Tier** | **Use Case** |
-| --- | --- | --- |
-| **XeLaTeX** | **The Modern Standard**. Native support for Unicode (UTF-8) and system fonts (e.g., Arial, Microsoft YaHei). | **Default choice**. Essential for CJK (Chinese/Japanese/Korean) and modern typography. |
-| **pdfLaTeX** | **The Legacy Workhorse**. Extremely fast and stable, but limited to older font formats. | Standard English-only submissions with no special font requirements. |
-| **LuaLaTeX** | **The Powerhouse**. Includes an embedded Lua engine for ultimate extensibility and complex layouts. | Advanced projects requiring dynamic scripting or extremely complex math. |
-| **LaTeX** | **The Heritage Engine**. The original engine that outputs `.dvi` files instead of PDF. | Historical projects only; largely deprecated for modern workflows. |
-
-> **Note**: The build scripts (`ltx-build.ps1`/`ltx-build.sh`) default to **XeLaTeX** to ensure cross-platform font consistency.
-> Templates prefer Windows system fonts when available and automatically fall back to TeX Gyre, Latin Modern, or Noto CJK fonts in Debian/Ubuntu and Podman environments.
 
 ---
 

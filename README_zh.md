@@ -252,6 +252,8 @@ SDL 测试分三层：函数级单元测试；使用独立进程和假 `kpsewhic
 
 `evals/train_queries.json` 与 `evals/validation_queries.json` 保存固定的 60/40 路由划分：每个 skill 8 条正向 + 8 条负向 query，覆盖 direct、indirect、embedded、boundary 四类。CI 会离线校验数据集 schema、标签覆盖、划分比例和 skill 引用；这不等于真实模型行为已经自动评分。要验证模型是否真的选对 skill 并遵循约束，还需要独立 Codex eval runner 执行这些 prompt 并审阅输出。
 
+Windows 安装器使用 Scoop 官方 Main bucket 中的 `python` manifest，因此命令是 `scoop install python`；该 manifest 同时提供 `python` 和 `python3` shim。Linux 安装器和 Podman 镜像安装 `python3`。
+
 ### 路由评测（deepseek-v4-flash，low reasoning）
 
 这是固定 60/40 分割上的一次冷启动快照：48 条 query × 3 次 = 144 个 ephemeral Codex 会话（全量 evals 太贵，约 530 万 tokens，因此刻意跳过迭代调优）。它衡量 skill 入口是否被读取，不代表输出质量；本次未做迭代调优。
@@ -337,8 +339,6 @@ precision 是"触发了就触发对"，recall 是"该触发的都触发到了"�
 
 这是基础设施噪音，不是路由好坏：timeout/进程失败/output_cap 等导致该次会话拿不到有效证据，所以被剔除出 P/R/F1 的分母。本次共 8 条（4 timeout + 4 其他），占 5.6%，可接受；如果这个比例很高，要先查评测环境而不是改 skill。
 </details>
-
-Windows 安装器使用 Scoop 官方 Main bucket 中的 `python` manifest，因此命令是 `scoop install python`；该 manifest 同时提供 `python` 和 `python3` shim。Linux 安装器和 Podman 镜像安装 `python3`。
 
 ---
 
