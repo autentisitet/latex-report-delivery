@@ -15,8 +15,8 @@
 ## 目录
 
 - [前置要求](#zh-prerequisites)
-- [快速开始](#zh-quick-start)
 - [与 Overleaf 的对比](#zh-vs-overleaf)
+- [快速开始](#zh-quick-start)
 - [Podman 容器](#zh-podman)
 - [安装参数](#zh-installer)
 - [构建模板](#zh-build)
@@ -41,6 +41,24 @@ Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser
 - Podman：使用 Ubuntu 24.04 镜像和相同的 apt 包列表。
 
 MiKTeX 会在首次编译时下载缺少的 LaTeX 包，因此 Windows 环境需要可用的网络连接。
+
+---
+
+## 与 Overleaf 的对比 <a id="zh-vs-overleaf"></a>
+
+Overleaf（浏览器端与桌面端）适合快速协作，但这个仓库解决的是另一件事：可复现、可离线、可审计的交付。
+
+| 维度 | 本仓库 | Overleaf |
+| --- | --- | --- |
+| 编译环境 | 本地 MiKTeX / TeX Live；CI 复用同一 Podman 镜像 | 托管 TeX Live，宏包与版本大体由平台决定 |
+| 离线 | 本地编译链路不依赖平台 | 浏览器 / 桌面端依赖平台同步与编译 |
+| 可复现 | 本地与 CI 使用同一 apt 包列表 | 编译结果可能随平台的 TeX Live 版本变化 |
+| 依赖审计 | SDL 按任务记录并复验宏包 | 宏包解析对用户相对不透明 |
+| Skills / 模板 | 内置三个报告 writing skills（毕设 / 科研 / 融资）+ 现成 `.tex` 模板 | 通用模板库，偏协作 |
+| 配额 | 本地构建没有平台编译时长或项目数上限 | 平台限制视套餐而定 |
+| Git/CI | 原生 git、PR 检查、PDF artifact | Git 集成视套餐而定 |
+
+以上是用于选型的高层对比，Overleaf 的具体功能以套餐为准。本仓库不是 Overleaf 实时多人协作的替代品，更适合看重可复现、可离线、可审计的场景。
 
 ---
 
@@ -87,23 +105,6 @@ chmod +x installer.sh ltx-build.sh
 ```
 
 镜像配置仅通过临时 apt sources 文件传入，不会覆盖系统原有的软件源。
-
----
-
-## 与 Overleaf 的对比 <a id="zh-vs-overleaf"></a>
-
-Overleaf（浏览器端与桌面端）适合快速协作，但这个仓库解决的是另一件事：可复现、可离线、可审计的交付。
-
-| 维度 | 本仓库 | Overleaf |
-| --- | --- | --- |
-| 编译环境 | 本地 MiKTeX / TeX Live；CI 复用同一 Podman 镜像 | 托管 TeX Live，宏包与版本大体由平台决定 |
-| 离线 | 本地编译链路不依赖平台 | 浏览器 / 桌面端依赖平台同步与编译 |
-| 可复现 | 本地与 CI 使用同一 apt 包列表 | 编译结果可能随平台的 TeX Live 版本变化 |
-| 依赖审计 | SDL 按任务记录并复验宏包 | 宏包解析对用户相对不透明 |
-| 配额 | 本地构建没有平台编译时长或项目数上限 | 平台限制视套餐而定 |
-| Git/CI | 原生 git、PR 检查、PDF artifact | Git 集成视套餐而定 |
-
-以上是用于选型的高层对比，Overleaf 的具体功能以套餐为准。本仓库不是 Overleaf 实时多人协作的替代品，更适合看重可复现、可离线、可审计的场景。
 
 ---
 

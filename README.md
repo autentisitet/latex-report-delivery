@@ -13,13 +13,11 @@
 
 The system combines Windows MiKTeX and Debian/Ubuntu TeX Live setup, task-scoped dependency auditing, differentiated report-writing skills, Podman-based CI, and deterministic XeLaTeX builds. It also ships a fixed 60/40 routing eval dataset and a model-backed activation harness for the three report skills.
 
----
-
 ## 📑 Table of Contents
 
 * [⚠️ Prerequisite & Notices](#prerequisites)
-* [🛠 Quick Start & Deployment](#setup-guide)
 * [🆚 Why not Overleaf?](#vs-overleaf)
+* [🛠 Quick Start & Deployment](#setup-guide)
 * [🛠 Installer Configuration](#installer-config)
 * [🏗 The Enhanced Build Engine](#build-engine)
 * [📒 Skill Dependency Ledger](#skill-dependency-ledger)
@@ -44,6 +42,26 @@ The system combines Windows MiKTeX and Debian/Ubuntu TeX Live setup, task-scoped
 > The Windows micro-kernel installer utilizes `MiKTeX JIT`. This drastically reduces initial storage footprint (~200MB), but **requires an active internet connection** during the first compilation of any new template to fetch missing `.sty` packages.
 >
 > * **Users in China**: It is highly recommended to use the `-Mirror` flag during installation to route downloads through the TUNA mirror for optimal speed.
+
+---
+
+## 🆚 Why not Overleaf? <a id="vs-overleaf"></a>
+
+Overleaf (browser and desktop clients) is convenient for quick collaboration, but this repo solves a different job: reproducible, offline, auditable delivery.
+
+| Dimension | This repo | Overleaf |
+| --- | --- | --- |
+| Compile environment | Local MiKTeX / TeX Live; CI reuses the same Podman image | Managed TeX Live; package/version availability is largely platform-controlled |
+| Offline use | Local compile path works without the platform | Browser/desktop clients rely on the platform for sync and compile |
+| Reproducibility | Same apt package list locally and in CI | Compile output can vary with the platform's TeX Live version |
+| Dependency audit | SDL records and re-verifies packages per task | Package resolution is less transparent to the user |
+| Skills / templates | Ships three report-writing skills (capstone / research / funding) plus ready `.tex` templates | General template library, oriented toward collaboration |
+| Quotas | Local builds have no platform compile timeout or project cap | Platform limits depend on the plan |
+| Git/CI | Native git, PR checks, PDF artifacts | Git integration varies by plan |
+
+This is a high-level comparison for choosing a workflow; exact Overleaf features depend on the
+plan. The repo is not a drop-in replacement for Overleaf's real-time multi-user editing, and it
+is strongest where reproducibility, offline work, and auditability matter.
 
 ---
 
@@ -188,25 +206,6 @@ cd latex-report-delivery
 chmod +x ltx-build.sh
 ./ltx-build.sh "./template/lab-report-template/main.tex" --clean
 ```
-
----
-
-## 🆚 Why not Overleaf? <a id="vs-overleaf"></a>
-
-Overleaf (browser and desktop clients) is convenient for quick collaboration, but this repo solves a different job: reproducible, offline, auditable delivery.
-
-| Dimension | This repo | Overleaf |
-| --- | --- | --- |
-| Compile environment | Local MiKTeX / TeX Live; CI reuses the same Podman image | Managed TeX Live; package/version availability is largely platform-controlled |
-| Offline use | Local compile path works without the platform | Browser/desktop clients rely on the platform for sync and compile |
-| Reproducibility | Same apt package list locally and in CI | Compile output can vary with the platform's TeX Live version |
-| Dependency audit | SDL records and re-verifies packages per task | Package resolution is less transparent to the user |
-| Quotas | Local builds have no platform compile timeout or project cap | Platform limits depend on the plan |
-| Git/CI | Native git, PR checks, PDF artifacts | Git integration varies by plan |
-
-This is a high-level comparison for choosing a workflow; exact Overleaf features depend on the
-plan. The repo is not a drop-in replacement for Overleaf's real-time multi-user editing, and it
-is strongest where reproducibility, offline work, and auditability matter.
 
 ---
 
