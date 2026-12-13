@@ -13,21 +13,21 @@
 
 The system combines Windows MiKTeX and Debian/Ubuntu TeX Live setup, task-scoped dependency auditing, differentiated report-writing skills, Podman-based CI, and deterministic XeLaTeX builds. It also ships a fixed 60/40 routing eval dataset and a model-backed activation harness for the three report skills.
 
-## 📑 Table of Contents
+## 📖 Table of Contents
 
-* [⚠️ Prerequisite & Notices](#prerequisites)
-* [🆚 Why not Overleaf?](#vs-overleaf)
-* [🛠 Quick Start & Deployment](#setup-guide)
-* [🛠 Installer Configuration](#installer-config)
-* [🏗 The Enhanced Build Engine](#build-engine)
-* [📒 Skill Dependency Ledger](#skill-dependency-ledger)
-* [🛠 Maintenance & Troubleshooting](#maintenance)
-* [🚀 CI/CD Integration](#cicd)
-* [📄 Metadata & License](#metadata)
+* [✅ Prerequisite & Notices](#prerequisites)
+* [⚖️ Why not Overleaf?](#vs-overleaf)
+* [🚀 Quick Start & Deployment](#setup-guide)
+* [⚙️ Installer Configuration](#installer-config)
+* [🔧 The Enhanced Build Engine](#build-engine)
+* [📚 Skill Dependency Ledger](#skill-dependency-ledger)
+* [🧹 Maintenance & Troubleshooting](#maintenance)
+* [🤖 CI/CD Integration](#cicd)
+* [📜 Metadata & License](#metadata)
 
 ---
 
-## ⚠️ Prerequisite & Notices <a id="prerequisites"></a>
+## ✅ Prerequisite & Notices <a id="prerequisites"></a>
 
 > [!CAUTION]
 > ### Execution Policy
@@ -45,7 +45,7 @@ The system combines Windows MiKTeX and Debian/Ubuntu TeX Live setup, task-scoped
 
 ---
 
-## 🆚 Why not Overleaf? <a id="vs-overleaf"></a>
+## ⚖️ Why not Overleaf? <a id="vs-overleaf"></a>
 
 Overleaf (browser and desktop clients) is convenient for quick collaboration, but this repo solves a different job: reproducible, offline, auditable delivery.
 
@@ -65,7 +65,7 @@ is strongest where reproducibility, offline work, and auditability matter.
 
 ---
 
-## 🛠 Quick Start & Deployment <a id="setup-guide"></a>
+## 🚀 Quick Start & Deployment <a id="setup-guide"></a>
 
 ### 1. Environment Bootstrapping
 
@@ -209,7 +209,7 @@ chmod +x ltx-build.sh
 
 ---
 
-## 🛠 Installer Configuration <a id="installer-config"></a>
+## ⚙️ Installer Configuration <a id="installer-config"></a>
 
 The `installer` script supports the following parameters for environment customization:
 
@@ -229,7 +229,7 @@ The `installer` script supports the following parameters for environment customi
 
 ---
 
-## 🏗 The Enhanced Build Engine <a id="build-engine"></a>
+## 🔧 The Enhanced Build Engine <a id="build-engine"></a>
 
 `ltx-build` is an automated state machine that orchestrates the LaTeX compilation lifecycle.
 
@@ -266,7 +266,7 @@ The --clean flag triggers a deep-clean state machine that purges 25+ types of tr
 
 ---
 
-## 📒 Skill Dependency Ledger <a id="skill-dependency-ledger"></a>
+## 📚 Skill Dependency Ledger <a id="skill-dependency-ledger"></a>
 
 `scripts/ltx_deps.py` scans the root `.tex` file, recursive `\input`/`\include` files, and local `.sty`/`.cls` wrappers before checking the current machine with `kpsewhich`. The SDL file is a local execution audit, not a dependency cache: every `ensure` invocation revalidates the active environment.
 
@@ -397,7 +397,7 @@ This is infrastructure noise, not routing quality: timeout / process failure / o
 
 ---
 
-## 🛠 Maintenance & Troubleshooting <a id="maintenance"></a>
+## 🧹 Maintenance & Troubleshooting <a id="maintenance"></a>
 
 ### Workspace Hygiene
 
@@ -427,7 +427,7 @@ git clean -fdX
 
 ---
 
-## 🚀 CI/CD Integration <a id="cicd"></a>
+## 🤖 CI/CD Integration <a id="cicd"></a>
 
 LtxEngine validates the SDL tooling and every template on both Windows/MiKTeX and Linux/Podman/TeX Live. The two jobs run in parallel with platform-specific caches. Only the Podman build is treated as the canonical PDF source.
 
@@ -468,7 +468,7 @@ The Podman image cache is Linux-specific. The current Windows job uses a separat
 
 ---
 
-## 📄 Metadata & License <a id="metadata"></a>
+## 📜 Metadata & License <a id="metadata"></a>
 
 * **Author**: [@autentisitet](https://github.com/autentisitet)
 * **Compiler**: XeLaTeX (Primary Engine)
