@@ -248,9 +248,19 @@ python .\scripts\ltx_deps.py ensure engineering-capstone-report `
 - `python3 scripts/ltx_deps.py status --task capstone-2026-demo` 可查看指定任务记录。
 - `/.ltx-deps.json` 和短期锁文件被 Git 忽略，因为其中包含本机解析路径、时间和任务状态，不应在用户或 runner 之间共享。
 
-SDL 测试分三层：函数级单元测试；使用独立进程和假 `kpsewhich` 的 CLI 端到端测试；Linux TeX Live 与 Windows MiKTeX CI 中使用真实 `kpsewhich` 的集成测试。CLI 测试会实际验证同一 `main.tex` 的两个任务独立记账，并在可用宏包发生变化后确认旧 ledger 不会跳过重新检查。
+SDL 测试分三层：
 
-`evals/train_queries.json` 与 `evals/validation_queries.json` 保存固定的 60/40 路由划分：每个 skill 8 条正向 + 8 条负向 query，覆盖 direct、indirect、embedded、boundary 四类。CI 会离线校验数据集 schema、标签覆盖、划分比例和 skill 引用；这不等于真实模型行为已经自动评分。要验证模型是否真的选对 skill 并遵循约束，还需要独立 Codex eval runner 执行这些 prompt 并审阅输出。
+| 层 | 方式 | 覆盖 |
+| --- | --- | --- |
+| 单元测试 | 函数级 | 任务隔离、并发写入、环境重检、安装来源 |
+| CLI 端到端 | 独立进程 + 假 `kpsewhich` | 同一 `main.tex` 两个任务独立记账 |
+| 集成测试 | 真实 `kpsewhich`（Linux TeX Live / Windows MiKTeX CI） | 宏包变化后旧 ledger 不跳过重检 |
+
+`evals/train_queries.json` + `evals/validation_queries.json`（固定 60/40）：
+
+- 每个 skill **8 正 + 8 负**；类别 direct / indirect / embedded / boundary
+- CI 离线校验：schema、标签覆盖、划分比例、skill 引用
+- 仅防 fixture 丢失，不等于自动评分；真实路由/行为需独立 Codex eval runner
 
 Windows 安装器使用 Scoop 官方 Main bucket 中的 `python` manifest，因此命令是 `scoop install python`；该 manifest 同时提供 `python` 和 `python3` shim。Linux 安装器和 Podman 镜像安装 `python3`。
 
@@ -376,14 +386,21 @@ git diff --cached --check
 4. Linux job 检查 Python、XeLaTeX、模板宏包和字体，并在真实 TeX Live 中运行 SDL 双任务测试。
 5. 两个平台分别编译三个模板，任意一边失败都会使 CI 失败。
 6. Windows PDF 只用于临时验证，runner 结束后丢弃。
-7. 仅上传 Podman 生成的 `pdf-assets-apt-podman` PDF 构建产物。
-8. 仅上传 Podman 生成的 `pdf-assets-apt-podman` PDF 构建产物；CI 不把生成的 PDF 提交回仓库，也不需要任何带写权限的自动化身份。
+7. 仅上传 Podman 生成的 `pdf-assets-apt-podman` PDF 构建产物；CI 不把生成的 PDF 提交回仓库，也不需要任何带写权限的自动化身份。
 
 这样本地 Podman 与 CI 使用完全相同的 apt 包列表，不依赖 runner 预装的 LaTeX 环境。
 
-缓存键同时计算 Containerfile、installer.sh 和 `scripts/**`，并包含可手动递增的缓存代际标记。修改基础镜像、apt 包列表或缓存代际会自动重建镜像；缓存还提供按 Linux runner 匹配的前缀回退。若缓存归档无法被 Podman 加载，CI 会自动重新构建。只修改模板、README 或构建脚本不会重新下载整个 TeX Live 环境，因为 CI 只把宿主机的 template 目录挂载到容器的 /workspace/template，构建脚本来自镜像。
+缓存分两套，不能互相复用：
 
-Podman 镜像缓存只适用于 Linux。Windows CI 使用独立的 Scoop/MiKTeX 环境，并缓存用户级 Scoop、LOCALAPPDATA/MiKTeX 和 APPDATA/MiKTeX。两套缓存不能互相复用。MiKTeX 会预装模板直接使用的顶层宏包，同时保留 JIT 自动安装以处理间接依赖和未来新增依赖。
+| | Linux/Podman | Windows |
+| --- | --- | --- |
+| 缓存键 | Containerfile + installer.sh + `scripts/**` + 代际标记 | installer.ps1 哈希 + 代际标记 |
+| 内容 | apt/TeX Live Podman 镜像 | 用户级 Scoop + MiKTeX（Local/Roaming） |
+| 失效重建 | 改基础镜像 / apt 包 / 代际 | 改 installer.ps1 / 代际 |
+| 回退 | 按 runner 前缀回退；归档加载失败自动重建 | 按 runner 前缀回退 |
+
+- 只改模板 / README / 构建脚本不会重下 TeX Live：CI 只挂载 `template/`，构建脚本来自镜像。
+- MiKTeX 预装模板顶层宏包，JIT 自动安装处理间接依赖与未来新增。
 
 CI 的运行约束：
 

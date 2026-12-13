@@ -272,9 +272,19 @@ The task ID is required and must remain stable for one deliverable. Different ta
 
 The repository ignores `/.ltx-deps.json` and its short-lived lock because they contain machine paths, timestamps, and task-local state. Inspect records with `python3 scripts/ltx_deps.py status --task capstone-2026-demo`.
 
-SDL is tested at three levels: function-level unit tests; CLI end-to-end tests that launch a separate process with a controlled fake `kpsewhich`; and real `kpsewhich` integration checks in Linux TeX Live and Windows MiKTeX CI. The CLI tests verify separate records for two tasks sharing one `main.tex` and verify that a changed environment overrides an older successful ledger record.
+SDL is tested at three levels:
 
-`evals/train_queries.json` and `evals/validation_queries.json` hold a fixed 60/40 routing split: eight positive and eight negative queries per skill across direct, indirect, embedded, and boundary categories. CI validates the dataset schema, label coverage, split ratio, and skill references offline; this is not an automated score of model behavior. Confirming that a model actually routes and responds correctly still requires a separate Codex eval runner that executes the prompts and reviews the outputs.
+| Level | Method | Coverage |
+| --- | --- | --- |
+| Unit | function-level | task isolation, concurrent writes, revalidation, install provenance |
+| CLI end-to-end | separate process + fake `kpsewhich` | two tasks sharing one `main.tex` stay independent |
+| Integration | real `kpsewhich` (Linux TeX Live / Windows MiKTeX CI) | changed packages override a stale ledger |
+
+`evals/train_queries.json` + `evals/validation_queries.json` (fixed 60/40 split):
+
+- **8 positive + 8 negative** queries per skill; categories direct / indirect / embedded / boundary
+- CI validates schema, label coverage, split ratio, and skill references offline
+- Prevents fixture loss only, not an automated score; real routing/behavior needs a separate Codex eval runner
 
 On Windows, the installer uses the `python` manifest from Scoop's official Main bucket (`scoop install python`); that manifest exports both `python` and `python3` shims. Linux and Podman install `python3` through apt.
 
@@ -437,13 +447,24 @@ LtxEngine validates the SDL tooling and every template on both Windows/MiKTeX an
 
 * **Container isolation:** Builds do not depend on LaTeX packages installed on the runner host.
 
-* **Reusable Podman image cache:** CI saves the completed apt/TeX Live image after its dependency smoke test. The cache key hashes Containerfile, installer.sh, and `scripts/**`, includes a version marker, and provides a platform-specific restore prefix. If the cached archive cannot be loaded, CI rebuilds the image.
+* **Reusable Podman image cache:** saves the completed apt/TeX Live image after its dependency smoke test; see the cache table below.
 
 * **Non-interactive execution:** apt uses non-interactive mode, MiKTeX disables user interaction and enables automatic package installation only in CI (local installs leave MiKTeX global behavior untouched; opt in locally with `-AutoInstall`), and Windows CI skips SumatraPDF and all desktop GUI components. Linux template builds have an eight-minute limit; Windows setup and compilation steps have independent hard timeouts.
 
 * **Artifact output:** Podman-generated PDFs are uploaded as the `pdf-assets-apt-podman` artifact. CI never commits generated PDFs back to the repository; no automation actor needs write access to `main`.
 
-The first CI run still downloads and installs the complete TeX Live environment. Later runs load the cached image unless Containerfile, installer.sh, or the cache-generation marker changes. Template and build-script changes do not invalidate the environment cache because CI mounts only the host template directory at /workspace/template; the build script comes from the image. Linux/Podman and Windows/MiKTeX run as separate jobs in parallel because their toolchains and cache layouts are different.
+The two platforms use separate caches that cannot be shared:
+
+| | Linux/Podman | Windows |
+| --- | --- | --- |
+| Cache key | Containerfile + installer.sh + `scripts/**` + generation marker | installer.ps1 hash + generation marker |
+| Content | apt/TeX Live Podman image | user-level Scoop + MiKTeX (Local/Roaming) |
+| Invalidated by | base image / apt packages / generation bump | installer.ps1 / generation bump |
+| Fallback | per-runner prefix; rebuilds if the archive fails to load | per-runner prefix |
+
+- The first CI run downloads the full TeX Live image; later runs restore the cache.
+- Template / README / build-script changes do not re-download TeX Live: CI mounts only `template/` and takes the build script from the image.
+- MiKTeX preinstalls the top-level packages the templates use; JIT auto-install covers indirect and future dependencies.
 
 For token safety, both build jobs have read-only repository access and check out code without persisting credentials. Official GitHub Actions are pinned to verified full commit SHAs. Pull requests may restore trusted `main` caches but cannot publish new cache entries or push generated files.
 
