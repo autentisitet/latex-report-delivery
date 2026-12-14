@@ -10,7 +10,7 @@
 
 **可复现的跨平台 LaTeX PDF 交付，附报告写作 skills 与路由评测。**
 
-系统集成 Windows MiKTeX 与 Debian/Ubuntu TeX Live 环境部署、任务级依赖审计、差异化报告写作 Skills、基于 Podman 的 CI，以及确定性的 XeLaTeX 构建。仓库还附带固定 60/40 的路由评测数据集与面向三个报告 skills 的模型激活评测工具。
+系统集成 Windows MiKTeX 与 Debian/Ubuntu TeX Live 环境部署、任务级依赖审计、差异化报告写作 Skills、基于 Podman 的 CI，以及可复现的 XeLaTeX 构建。仓库还附带固定 60/40 的路由评测数据集与面向三个报告 skills 的模型激活评测工具。
 
 ## 目录
 
@@ -53,12 +53,12 @@ Overleaf（浏览器端与桌面端）适合快速协作，但这个仓库解决
 | 编译环境 | 本地 MiKTeX / TeX Live；CI 复用同一 Podman 镜像 | 托管 TeX Live，宏包与版本大体由平台决定 |
 | 离线 | 本地编译链路不依赖平台 | 浏览器 / 桌面端依赖平台同步与编译 |
 | 可复现 | 本地与 CI 使用同一 apt 包列表 | 编译结果可能随平台的 TeX Live 版本变化 |
-| 依赖审计 | SDL 按任务记录并复验宏包 | 宏包解析对用户相对不透明 |
+| 依赖审计 | SDL 按任务记录并复验宏包 | 宏包解析由平台托管 |
 | Skills / 模板 | 内置三个报告 writing skills（毕设 / 科研 / 融资）+ 现成 `.tex` 模板 | 通用模板库，偏协作 |
 | 配额 | 本地构建没有平台编译时长或项目数上限 | 平台限制视套餐而定 |
 | Git/CI | 原生 git、PR 检查、PDF artifact | Git 集成视套餐而定 |
 
-以上是用于选型的高层对比，Overleaf 的具体功能以套餐为准。本仓库不是 Overleaf 实时多人协作的替代品，更适合看重可复现、可离线、可审计的场景。
+以上是用于选型的高层对比，Overleaf 的具体功能以套餐为准。本仓库不是 Overleaf 实时多人协作的替代品，较适合看重可复现、可离线、可审计的工作流场景。
 
 ---
 

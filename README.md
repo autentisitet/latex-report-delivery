@@ -11,7 +11,7 @@
 
 **Reproducible cross-platform LaTeX PDF delivery, with report-writing skills and routing evals.**
 
-The system combines Windows MiKTeX and Debian/Ubuntu TeX Live setup, task-scoped dependency auditing, differentiated report-writing skills, Podman-based CI, and deterministic XeLaTeX builds. It also ships a fixed 60/40 routing eval dataset and a model-backed activation harness for the three report skills.
+The system combines Windows MiKTeX and Debian/Ubuntu TeX Live setup, task-scoped dependency auditing, differentiated report-writing skills, Podman-based CI, and reproducible XeLaTeX builds. It also ships a fixed 60/40 routing eval dataset and a model-backed activation harness for the three report skills.
 
 ## 📖 Table of Contents
 
@@ -54,14 +54,14 @@ Overleaf (browser and desktop clients) is convenient for quick collaboration, bu
 | Compile environment | Local MiKTeX / TeX Live; CI reuses the same Podman image | Managed TeX Live; package/version availability is largely platform-controlled |
 | Offline use | Local compile path works without the platform | Browser/desktop clients rely on the platform for sync and compile |
 | Reproducibility | Same apt package list locally and in CI | Compile output can vary with the platform's TeX Live version |
-| Dependency audit | SDL records and re-verifies packages per task | Package resolution is less transparent to the user |
+| Dependency audit | SDL records and re-verifies packages per task | Package resolution is managed by the platform |
 | Skills / templates | Ships three report-writing skills (capstone / research / funding) plus ready `.tex` templates | General template library, oriented toward collaboration |
 | Quotas | Local builds have no platform compile timeout or project cap | Platform limits depend on the plan |
 | Git/CI | Native git, PR checks, PDF artifacts | Git integration varies by plan |
 
 This is a high-level comparison for choosing a workflow; exact Overleaf features depend on the
-plan. The repo is not a drop-in replacement for Overleaf's real-time multi-user editing, and it
-is strongest where reproducibility, offline work, and auditability matter.
+plan. The repo is not a drop-in replacement for Overleaf's real-time multi-user editing, but it
+is well suited to workflows that prioritize reproducibility, offline work, and auditability.
 
 ---
 
@@ -75,7 +75,7 @@ Suitable for rapid environment setup without local repository persistence.
 * Windows (PowerShell Admin):
 
 ```Powershell
-# Download the pinned revision, then inspect it before execution.
+# Download the installer, then inspect it before execution.
 Invoke-WebRequest https://raw.githubusercontent.com/autentisitet/latex-report-delivery/main/installer.ps1 -OutFile installer.ps1
 Get-Content .\installer.ps1
 .\installer.ps1
@@ -87,7 +87,7 @@ Get-Content .\installer.ps1
 * Debian / Ubuntu / WSL (Bash):
 
 ```Bash
-# Download the pinned revision, then inspect it before execution.
+# Download the installer, then inspect it before execution.
 curl --fail --location --output installer.sh \
   https://raw.githubusercontent.com/autentisitet/latex-report-delivery/main/installer.sh
 less installer.sh
